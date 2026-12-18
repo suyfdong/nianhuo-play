@@ -357,6 +357,19 @@
     .action-btn:active:not(:disabled) { transform: translateY(1px); }
     .action-btn:disabled { opacity: 0.5; }
 
+    /* ===== Share ===== */
+    .share-modal { position: absolute; inset: 0; z-index: 500; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(45,18,6,.72); animation: tutFade .2s ease-out; }
+    .share-card { position: relative; width: 100%; max-width: 342px; max-height: 95vh; overflow-y: auto; background: linear-gradient(180deg,#fffaf0,#ffe9c6); border: 3px solid #f3c169; border-radius: 22px; padding: 11px 11px 12px; box-shadow: 0 8px 0 #b9742e, 0 18px 40px rgba(40,15,0,.4); }
+    .share-titlebar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; padding: 0 2px; }
+    .share-titlebar b { font-size: 15px; font-weight: 900; color: #8e1b1b; letter-spacing: 1px; }
+    .share-close { font-size: 11px; font-weight: 800; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 4px 10px; }
+    .share-preview { display: block; width: 100%; border-radius: 14px; border: 2px solid #e7b77a; box-shadow: 0 4px 12px rgba(90,40,10,.2); background: #fff; }
+    .share-tip { text-align: center; font-size: 11px; color: #9a5b30; font-weight: 700; margin: 8px 0 9px; line-height: 1.4; }
+    .share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .share-actions button { padding: 10px 6px; border-radius: 12px; font-size: 13px; font-weight: 800; background: #fff; color: #8e1b1b; border: 1.5px solid #e3c5a0; box-shadow: 0 3px 0 #e3c5a0; }
+    .share-actions button.primary { background: linear-gradient(180deg,#ff5a45,#d32f2f); color: #fff; border-color: #d32f2f; box-shadow: 0 3px 0 #8e1b1b; }
+    .share-actions button:active { transform: translateY(1px); }
+
     .toast { position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: rgba(45,25,15,.9); color: #fff; font-size: 13px; font-weight: 700; padding: 9px 16px; border-radius: 999px; z-index: 300; max-width: 86vw; text-align: center; animation: toastIn .2s ease-out; }
     @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
     @keyframes tagPop { 0% { transform: scale(.6); } 60% { transform: scale(1.3); } 100% { transform: scale(1); } }
@@ -393,7 +406,7 @@
       <button id="homeTutorialBtn" class="home-tutorial">▶ 单独看玩法教学</button>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.8</div>
+    <div class="home-foot">玩法验证原型 v0.10.9</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -473,11 +486,28 @@
     </div>
   </div>
 
+  <div id="shareModal" class="share-modal hidden" aria-hidden="true">
+    <div class="share-card">
+      <div class="share-titlebar">
+        <b>分享战报</b>
+        <button id="shareClose" class="share-close">关闭</button>
+      </div>
+      <img id="sharePreview" class="share-preview" alt="年货礼盒大作战战报分享图" />
+      <div id="shareTip" class="share-tip">长按图片保存，或点下面按钮发送给好友</div>
+      <div class="share-actions">
+        <button id="shareSaveBtn" class="primary">保存图片</button>
+        <button id="shareNativeBtn">系统分享</button>
+        <button id="shareCopyTextBtn">复制文案</button>
+        <button id="shareCopyLinkBtn">复制链接</button>
+      </div>
+    </div>
+  </div>
+
   <div id="fxLayer" class="fx-layer" aria-hidden="true"></div>
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.8"></script>
+<script src="game-logic.js?v=0.10.9"></script>
 <script>
 (function () {
   'use strict';
@@ -501,6 +531,8 @@
   var dangerActive = false;
   var tutorialActive = false;
   var DEV_MODE = /[?&]dev=1(?:&|$)/.test(window.location.search);
+  var MODE_ENDLESS = /[?&]mode=endless(?:&|$)/.test(window.location.search);
+  var SHARE_URL = 'https://suyfdong.github.io/nianhuo-play/';
 
   var GOLD_SVG = '<svg class="ingot-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ingotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".38" stop-color="#ffe066"/><stop offset=".72" stop-color="#ffb300"/><stop offset="1" stop-color="#c97800"/></linearGradient><linearGradient id="ingotTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffde0"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><path d="M5 36 C5 30 12 27 20 26 C22 19 26 15 32 15 C38 15 42 19 44 26 C52 27 59 30 59 36 C59 47 48 52 32 52 C16 52 5 47 5 36 Z" fill="url(#ingotGrad)" stroke="#a15c00" stroke-width="3" stroke-linejoin="round"/><path d="M12 39 C17 46 47 46 52 39" fill="none" stroke="#fff7c2" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><path d="M20 27 C23 21 28 18 32 18 C36 18 41 21 44 27 C38 30 26 30 20 27 Z" fill="url(#ingotTop)" stroke="#b36b00" stroke-width="2" stroke-linejoin="round"/><path d="M25 23 C27 21 30 20 33 20" fill="none" stroke="#fffef2" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M12 38 C12 42 16 44 21 45" fill="none" stroke="#fff3b0" stroke-width="2" stroke-linecap="round" opacity=".65"/><circle cx="14" cy="33" r="2" fill="#fff9cf" opacity=".85"/></svg>';
   function itemIconHtml(id) { return id === 'gold' ? GOLD_SVG : G.getItem(id).icon; }
@@ -1634,6 +1666,177 @@
     }, 'replay');
   }
 
+  var sharePosterDataUrl = '';
+  var sharePosterBlob = null;
+
+  function copyText(text, okMsg) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast(okMsg || '已复制');
+      } catch (e) { showToast('复制失败'); }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { showToast(okMsg || '已复制'); }).catch(fallback);
+    } else fallback();
+  }
+
+  function canvasRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function fitCanvasFont(ctx, text, weight, size, family, maxWidth) {
+    var s = size;
+    do {
+      ctx.font = weight + ' ' + s + 'px ' + family;
+      if (ctx.measureText(text).width <= maxWidth) break;
+      s -= 2;
+    } while (s > 20);
+  }
+  function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight, maxLines) {
+    var chars = String(text || '').split('');
+    var lines = [];
+    var line = '';
+    for (var i = 0; i < chars.length; i++) {
+      var test = line + chars[i];
+      if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = chars[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    if (maxLines && lines.length > maxLines) {
+      lines = lines.slice(0, maxLines);
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+    }
+    for (var k = 0; k < lines.length; k++) ctx.fillText(lines[k], x, y + k * lineHeight);
+    return lines.length;
+  }
+  function buildSharePoster(report) {
+    var W = 720, H = 960;
+    var canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    var ctx = canvas.getContext('2d');
+    var cnFont = '"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif';
+    var emojiFont = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#fff8ec');
+    bg.addColorStop(0.55, '#ffe7bd');
+    bg.addColorStop(1, '#ffc987');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.save();
+    ctx.globalAlpha = 0.13;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath();
+    ctx.arc(360, -80, 430, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#d32f2f';
+    ctx.fillRect(0, 0, W, 22);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '54px ' + emojiFont;
+    ctx.fillText('🏮', 42, 94);
+    ctx.fillText('🧧', 620, 94);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#a1562b';
+    ctx.font = '800 23px ' + cnFont;
+    ctx.fillText('年货礼盒大作战 · 今年过年战报', W / 2, 84);
+    ctx.font = '122px ' + emojiFont;
+    ctx.fillText(report.emoji || '🎁', W / 2, 194);
+    ctx.fillStyle = '#8e1b1b';
+    fitCanvasFont(ctx, report.title || '今年真体面', '900', 54, cnFont, 590);
+    ctx.fillText(report.title || '今年真体面', W / 2, 300);
+    ctx.fillStyle = '#3b2a22';
+    ctx.font = '900 104px "DIN Alternate","Arial Black",' + cnFont;
+    ctx.fillText(String(report.coins), W / 2, 414);
+    ctx.fillStyle = '#9a8578';
+    ctx.font = '700 24px ' + cnFont;
+    ctx.fillText('体面值', W / 2, 488);
+    var sub = report.win
+      ? (report.finalClear ? (hasCleared(1) ? '两关全通！' : '第二关通关！') : (report.endless ? '' : report.totalRelatives + ' 位亲戚全部满意！'))
+      : (report.endless ? '流水席到此为止…' : '年货堆不下了…');
+    if (sub) {
+      ctx.fillStyle = '#7a5a48';
+      ctx.font = '700 23px ' + cnFont;
+      ctx.fillText(sub, W / 2, 528);
+    }
+    var stats = [
+      { icon: '🎁', num: report.endless ? report.served + ' 位' : report.served + '/' + report.totalRelatives, label: '完成亲戚' },
+      { icon: '🔥', num: 'x' + report.maxCombo, label: '最高连击' },
+      report.win
+        ? { icon: '🧺', num: String(report.snakeRemaining), label: '剩余空位' }
+        : { icon: '📦', num: 'x' + (report.stats.extras || 0), label: '多装一份' }
+    ];
+    var cardW = 196, gap = 18, startX = (W - (cardW * 3 + gap * 2)) / 2, cardY = 560, cardH = 128;
+    for (var i = 0; i < stats.length; i++) {
+      var cx = startX + i * (cardW + gap);
+      ctx.fillStyle = '#fffdf8';
+      ctx.strokeStyle = '#ead8c2';
+      ctx.lineWidth = 2;
+      canvasRoundRect(ctx, cx, cardY, cardW, cardH, 18);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = '32px ' + emojiFont;
+      ctx.fillText(stats[i].icon, cx + cardW / 2, cardY + 34);
+      ctx.fillStyle = '#8a4b12';
+      ctx.font = '900 38px ' + cnFont;
+      ctx.fillText(stats[i].num, cx + cardW / 2, cardY + 76);
+      ctx.fillStyle = '#9a8578';
+      ctx.font = '700 17px ' + cnFont;
+      ctx.fillText(stats[i].label, cx + cardW / 2, cardY + 107);
+    }
+    var chips = [];
+    if (report.stats.gold > 0) chips.push('金元宝 x' + report.stats.gold);
+    if (report.stats.fever > 0) chips.push('爆单 x' + report.stats.fever);
+    if (report.stats.extras > 0) chips.push('多装一份 x' + report.stats.extras);
+    if (chips.length) {
+      ctx.fillStyle = '#9a5b30';
+      ctx.font = '700 20px ' + cnFont;
+      ctx.fillText(chips.slice(0, 3).join('  ·  '), W / 2, 722);
+    }
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#6b4633';
+    ctx.font = '600 19px ' + cnFont;
+    wrapCanvasText(ctx, session ? session.shareText() : '', 56, 768, 608, 29, 2);
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#d32f2f';
+    ctx.font = '900 25px ' + cnFont;
+    ctx.fillText('来挑战你能装好几份年货？', W / 2, 862);
+    ctx.fillStyle = '#9a5b30';
+    ctx.font = '700 17px ' + cnFont;
+    ctx.fillText('suyfdong.github.io/nianhuo-play', W / 2, 902);
+    ctx.fillStyle = '#e8c28f';
+    ctx.font = '18px ' + emojiFont;
+    ctx.fillText('✨', 84, 930);
+    ctx.fillText('✨', 636, 930);
+    return canvas;
+  }
+  function openShareModal() {
+    if (!session || !session.report) return;
+    var canvas = buildSharePoster(session.report);
+    sharePosterDataUrl = canvas.toDataURL('image/png');
+    sharePosterBlob = null;
+    canvas.toBlob(function (blob) { sharePosterBlob = blob; }, 'image/png');
+    $('sharePreview').src = sharePosterDataUrl;
+    $('shareTip').textContent = navigator.share
+      ? '点「系统分享」发送战报图片，或长按图片保存'
+      : '长按上方图片保存，或复制链接发给好友';
+    $('shareModal').classList.remove('hidden');
+  }
+  function closeShareModal() { $('shareModal').classList.add('hidden'); }
+
   function renderResult(report) {
     stopTimer();
     stopBgm();
@@ -1702,19 +1905,7 @@
     var nextEndlessBtn = $('nextEndlessBtn');
     if (nextEndlessBtn) nextEndlessBtn.onclick = startEndless;
     $('resultHomeBtn').onclick = goHome;
-    $('shareBtn').onclick = function () {
-      var text = session ? session.shareText() : '';
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(function () { showToast('已复制'); }).catch(function () { showToast('复制失败'); });
-      } else {
-        try {
-          var ta = document.createElement('textarea');
-          ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-          showToast('已复制');
-        } catch (e) { showToast('复制失败'); }
-      }
-    };
+    $('shareBtn').onclick = openShareModal;
     var rescue = $('rescueBtn');
     if (rescue) {
       rescue.onclick = function () {
@@ -1755,6 +1946,39 @@
     showScreen('home');
     renderHome();
   }
+
+  $('shareClose').onclick = closeShareModal;
+  $('shareModal').addEventListener('click', function (e) { if (e.target === $('shareModal')) closeShareModal(); });
+  $('shareSaveBtn').onclick = function () {
+    if (!sharePosterDataUrl) return;
+    var a = document.createElement('a');
+    a.href = sharePosterDataUrl;
+    a.download = 'nianhuo-share.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    showToast('图片已生成，可长按图片保存');
+  };
+  $('shareNativeBtn').onclick = function () {
+    if (!session) return;
+    var text = session.shareText();
+    if (!navigator.share) {
+      showToast('当前浏览器不支持系统分享，请长按图片保存');
+      return;
+    }
+    var data = { title: '年货礼盒大作战', text: text, url: SHARE_URL };
+    if (sharePosterBlob && navigator.canShare) {
+      try {
+        var file = new File([sharePosterBlob], 'nianhuo-share.png', { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          data = { title: '年货礼盒大作战', text: text, files: [file] };
+        }
+      } catch (e) {}
+    }
+    navigator.share(data).catch(function (e) { if (e && e.name !== 'AbortError') showToast('分享未完成'); });
+  };
+  $('shareCopyTextBtn').onclick = function () { if (session) copyText(session.shareText(), '分享文案已复制'); };
+  $('shareCopyLinkBtn').onclick = function () { copyText(SHARE_URL, '链接已复制'); };
 
   $('gameScreen').addEventListener('click', function (e) {
     var cardBtn = e.target.closest('[data-card-uid]');
@@ -1813,6 +2037,10 @@
   updateMuteUI();
   renderHome();
   showScreen('home');
+  document.addEventListener('pointerdown', function () { initAudio(); }, { passive: true });
+  if (MODE_ENDLESS) {
+    launchSession({ avoidTitle: lastResultTitle, endless: true });
+  }
 })();
 </script>
 </body>
