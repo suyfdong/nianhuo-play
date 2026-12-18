@@ -84,6 +84,8 @@
     .home-reset { position: relative; margin-top: 8px; font-size: 11px; color: rgba(110,50,20,.65); text-decoration: underline; padding: 6px 10px; }
     .home-level2.locked { opacity: .6; }
     .home-mute { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.66); font-size: 18px; box-shadow: 0 3px 0 rgba(190,140,90,.35); z-index: 5; }
+    .home-help { left: 14px; right: auto; font-size: 19px; font-weight: 900; color: #9a5b30; }
+    .hud-help { font-size: 16px; font-weight: 900; color: #9a5b30; }
 
     /* ===== Game layout ===== */
     .game { z-index: 1; padding: 8px 12px 10px; overflow: hidden; }
@@ -203,56 +205,48 @@
     @keyframes confettiFall { 0% { opacity: 1; transform: translateY(0) rotate(0deg); } 100% { opacity: 0; transform: translateY(105vh) rotate(720deg); } }
 
     /* ===== Tutorial ===== */
-    .tutorial { position: absolute; inset: 0; z-index: 400; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(55,22,8,.64); animation: tutFade .25s ease-out; }
-    @keyframes tutFade { from { opacity: 0; } to { opacity: 1; } }
-    .tutorial-card { position: relative; width: 100%; max-width: 332px; background: linear-gradient(180deg,#fffaf0,#ffe7bd); border: 3px solid #f3c169; border-radius: 24px; padding: 18px 14px 14px; box-shadow: 0 8px 0 #b9742e, 0 18px 40px rgba(40,15,0,.35); text-align: center; animation: tutPop .3s cubic-bezier(.2,1.4,.4,1); }
-    @keyframes tutPop { from { transform: scale(.88); opacity: .5; } to { transform: scale(1); opacity: 1; } }
-    .tutorial-skip { position: absolute; top: 10px; right: 12px; font-size: 11px; font-weight: 800; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 4px 10px; }
-    .tutorial-kicker { font-size: 11px; letter-spacing: 2px; color: #b0703c; font-weight: 800; }
-    .tutorial-stage { position: relative; height: 178px; margin: 12px 0 10px; background: linear-gradient(180deg,#fff0d2,#ffe0b4); border: 2px solid #e7b77a; border-radius: 16px; overflow: hidden; }
-    .tut-scene { position: absolute; inset: 0; opacity: 0; pointer-events: none; }
-    .tut-scene.active { opacity: 1; }
-    .tut-card { position: absolute; width: 44px; height: 44px; border-radius: 12px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 3px 0 #d9a45f; display: flex; align-items: center; justify-content: center; font-size: 26px; line-height: 1; z-index: 2; }
-    .tut-row { position: absolute; top: 24px; left: 0; right: 0; display: flex; justify-content: center; gap: 14px; z-index: 2; }
-    .tut-row .tut-card { position: relative; }
-    .tut-tray { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); width: 238px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; padding: 6px; background: linear-gradient(180deg,#8d5a32,#6d4324); border: 2px solid #d9a45f; border-radius: 13px; box-shadow: 0 3px 0 #4e2e17; z-index: 1; }
-    .tut-tray span { height: 32px; border-radius: 8px; background: rgba(255,250,240,.22); border: 1.5px dashed rgba(255,230,170,.55); display: flex; align-items: center; justify-content: center; font-size: 21px; }
-    .tut-tray span.filled { background: #fffaf0; border: 1.5px solid #f0c36b; }
-    .tut-scene-1.active .tut-target { animation: tutTap 1.7s ease-out both; }
-    @keyframes tutTap { 0%,10% { transform: scale(1); } 16% { transform: scale(.85); } 24% { transform: scale(1.14); box-shadow: 0 0 0 7px rgba(255,179,0,.4), 0 3px 0 #d9a45f; } 100% { transform: scale(1); } }
-    .tut-fly { position: absolute; left: 50%; top: 24px; margin-left: -22px; width: 44px; height: 44px; border-radius: 12px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 3px 0 #d9a45f; display: flex; align-items: center; justify-content: center; font-size: 26px; z-index: 3; opacity: 0; }
-    .tut-scene-1.active .tut-fly { animation: tutFly 1.7s ease-out both; }
-    @keyframes tutFly { 0%,20% { opacity: 0; transform: translateY(0) scale(.85); } 26% { opacity: 1; transform: translateY(0) scale(1.08); } 62%,78% { opacity: 1; transform: translateY(94px) scale(.86); } 100% { opacity: 0; transform: translateY(94px) scale(.75); } }
-    .tut-land { opacity: 0; display: inline-block; }
-    .tut-scene-1.active .tut-land { animation: tutLand 1.7s ease-out both; }
-    @keyframes tutLand { 0%,56% { opacity: 0; transform: scale(.5); } 66% { opacity: 1; transform: scale(1.18); } 78%,100% { opacity: 1; transform: scale(1); } }
-    .tut-hand { position: absolute; left: 50%; top: 58px; font-size: 22px; margin-left: -11px; opacity: 0; z-index: 4; pointer-events: none; }
-    .tut-scene-1.active .tut-hand { animation: tutHand 1.7s ease-out both; }
-    @keyframes tutHand { 0% { opacity: 0; transform: translateY(10px) scale(1.1); } 10% { opacity: 1; transform: translateY(0) scale(1); } 18% { opacity: 1; transform: translateY(4px) scale(.9); } 36%,100% { opacity: 0; transform: translateY(0); } }
-    .tut-order { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 5px; background: #fffdf7; border: 2px solid #e9c79c; border-radius: 12px; padding: 4px 9px; box-shadow: 0 2px 0 #e3c49a; font-size: 12px; font-weight: 800; color: #9a5b30; white-space: nowrap; }
-    .tut-order .tut-mini { font-size: 19px; letter-spacing: -2px; }
-    .tut-scene-2 .tut-tray { left: 12px; transform: none; width: 184px; bottom: 16px; }
-    .tut-same { opacity: 0; display: inline-block; }
-    .tut-scene-2.active .tut-same { animation: tutSameIn 1.8s ease-out both; animation-delay: var(--d, 0s); }
-    @keyframes tutSameIn { 0% { opacity: 0; transform: scale(.4) translateY(-8px); } 14% { opacity: 1; transform: scale(1.15) translateY(0); } 22%,100% { opacity: 1; transform: scale(1); } }
-    .tut-pack { position: absolute; right: 10px; bottom: 20px; width: 82px; height: 66px; border-radius: 14px; background: linear-gradient(180deg,#66bb6a,#2e7d32); color: #fff8ef; border: 2px solid #fff3d0; box-shadow: 0 4px 0 #1b5e20; font-size: 17px; font-weight: 900; display: flex; align-items: center; justify-content: center; opacity: .35; }
-    .tut-scene-2.active .tut-pack { animation: tutPack 1.8s ease-out both; }
-    @keyframes tutPack { 0%,28% { opacity: .35; transform: scale(1); } 40% { opacity: 1; transform: scale(1.12); box-shadow: 0 4px 0 #1b5e20, 0 0 0 7px rgba(67,160,71,.3); } 55%,80% { opacity: 1; transform: scale(1); } 100% { opacity: .8; transform: scale(.96); } }
-    .tut-score { position: absolute; top: 16px; right: 16px; font-size: 15px; font-weight: 900; color: #b8860b; opacity: 0; text-shadow: 0 2px 0 #fff9d6; }
-    .tut-scene-2.active .tut-score { animation: tutScore 1.8s ease-out both; }
-    @keyframes tutScore { 0%,62% { opacity: 0; transform: translateY(8px) scale(.7); } 72% { opacity: 1; transform: translateY(-4px) scale(1.18); } 85%,100% { opacity: 1; transform: translateY(-8px) scale(1); } }
-    .tut-warn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: linear-gradient(180deg,#ff5a45,#c62828); color: #fff; font-size: 12px; font-weight: 900; padding: 3px 11px; border-radius: 999px; border: 2px solid #ffe09a; box-shadow: 0 3px 0 #7f1010; white-space: nowrap; z-index: 3; opacity: 0; }
-    .tut-scene-3.active .tut-warn { animation: tutWarn 1.7s ease-out both; }
-    @keyframes tutWarn { 0%,32% { opacity: 0; transform: translateX(-50%) scale(.7); } 42% { opacity: 1; transform: translateX(-50%) scale(1.08); } 55%,72% { opacity: 1; transform: translateX(-50%) scale(1); } 85% { opacity: .85; transform: translateX(-50%) scale(1.04); } 100% { opacity: 1; transform: translateX(-50%) scale(1); } }
-    .tut-grid { position: absolute; left: 16px; right: 16px; top: 44px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-    .tut-grid span { height: 33px; border-radius: 9px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 2px 0 #d9a45f; display: flex; align-items: center; justify-content: center; font-size: 20px; opacity: 0; }
-    .tut-grid span:nth-child(n+9) { border-color: #e57373; }
-    .tut-scene-3.active .tut-grid span { animation: tutCardIn .35s ease-out both; animation-delay: var(--d, 0s); }
-    @keyframes tutCardIn { from { opacity: 0; transform: translateY(-14px) scale(.7); } to { opacity: 1; transform: translateY(0) scale(1); } }
-    .tutorial-title { font-size: 19px; font-weight: 900; color: #8e1b1b; letter-spacing: 1px; min-height: 26px; }
-    .tutorial-dots { display: flex; justify-content: center; gap: 6px; margin-top: 8px; }
+    .tutorial { position: absolute; inset: 0; z-index: 400; overflow: hidden; }
+    .tut-spotlight { position: absolute; z-index: 1; border-radius: 18px; box-shadow: 0 0 0 9999px rgba(45,18,6,.64), 0 0 0 3px #ffd54f, 0 0 24px rgba(255,193,7,.8); pointer-events: none; transition: left .2s ease, top .2s ease, width .2s ease, height .2s ease; }
+    .tut-spotlight::after { content: ""; position: absolute; inset: -5px; border: 3px solid #ffd54f; border-radius: 22px; animation: tutRing 1.2s ease-out infinite; }
+    @keyframes tutRing { 0% { transform: scale(1); opacity: .9; } 100% { transform: scale(1.16); opacity: 0; } }
+    .tut-arrow { position: absolute; z-index: 3; width: 86px; height: 44px; pointer-events: none; transform-origin: 0 22px; filter: drop-shadow(0 3px 3px rgba(40,10,0,.35)); }
+    .tut-arrow-in { width: 86px; height: 44px; animation: tutArrowBounce .75s ease-in-out infinite; }
+    @keyframes tutArrowBounce { 0%,100% { transform: translateX(-4px); } 50% { transform: translateX(8px); } }
+    .tut-arrow svg { display: block; width: 86px; height: 44px; }
+    .tut-coach { position: absolute; left: 14px; right: 14px; z-index: 4; pointer-events: auto; background: linear-gradient(180deg,#fffaf0,#ffe9c6); border: 3px solid #f3c169; border-radius: 20px; padding: 11px 12px 10px; box-shadow: 0 6px 0 #b9742e, 0 14px 30px rgba(40,15,0,.35); animation: tutPop .25s cubic-bezier(.2,1.4,.4,1); }
+    @keyframes tutPop { from { transform: scale(.94); opacity: .5; } to { transform: scale(1); opacity: 1; } }
+    .tut-coach.coach-bottom { bottom: 92px; }
+    .tut-coach.coach-top { top: 16px; }
+    .tut-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+    .tut-step { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #fff; background: #d32f2f; border-radius: 999px; padding: 2px 7px; letter-spacing: .5px; }
+    .tut-title { font-size: 16px; font-weight: 900; color: #8e1b1b; letter-spacing: .5px; line-height: 1.2; }
+    .tut-body { display: flex; align-items: center; gap: 10px; }
+    .tut-zoom { position: relative; flex: 0 0 120px; width: 120px; height: 88px; background: linear-gradient(180deg,#fff0d2,#ffe0b4); border: 2px solid #f3c169; border-radius: 14px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .tut-zoom::after { content: "🔍"; position: absolute; right: 4px; top: 2px; font-size: 13px; opacity: .85; }
+    .tut-desc { flex: 1; min-width: 0; font-size: 12.5px; line-height: 1.55; color: #6b4633; font-weight: 700; text-align: left; }
+    .tut-progress { height: 4px; background: #ead8c2; border-radius: 999px; overflow: hidden; margin-top: 9px; }
+    .tut-progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg,#ffb300,#e53935); border-radius: 999px; }
+    @keyframes tutProgressFill { from { width: 0; } to { width: 100%; } }
+    .tut-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .tutorial-dots { display: flex; gap: 5px; align-items: center; }
     .tutorial-dots i { width: 7px; height: 7px; border-radius: 50%; background: #e3c49a; transition: all .2s; }
     .tutorial-dots i.on { width: 18px; background: #d32f2f; }
+    .tut-btns { display: flex; gap: 6px; align-items: center; }
+    .tut-btn { padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; box-shadow: 0 2px 0 #d9b27a; }
+    .tut-btn.primary { color: #fff; background: linear-gradient(180deg,#ff5a45,#d32f2f); border-color: #d32f2f; box-shadow: 0 3px 0 #8e1b1b; padding: 8px 16px; font-size: 13px; }
+    .tut-btn:active { transform: translateY(1px); }
+    .tut-tap-hand { position: absolute; right: 4px; bottom: 2px; font-size: 24px; font-style: normal; animation: tutTapHand .95s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); z-index: 2; }
+    @keyframes tutTapHand { 0%,100% { transform: translate(2px,2px) scale(1); } 45% { transform: translate(-6px,-6px) scale(.9); } 60% { transform: translate(-6px,-6px) scale(.86); } }
+    .tut-zoom-card { position: relative; width: 54px; height: 54px; border-radius: 15px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 4px 0 #d9a45f; display: flex; align-items: center; justify-content: center; font-size: 33px; animation: tutCardPulse 1.1s ease-in-out infinite; }
+    @keyframes tutCardPulse { 0%,100% { box-shadow: 0 4px 0 #d9a45f, 0 0 0 0 rgba(255,179,0,.45); transform: scale(1); } 50% { box-shadow: 0 4px 0 #d9a45f, 0 0 0 8px rgba(255,179,0,0); transform: scale(1.06); } }
+    .tut-zoom-pack { position: relative; display: flex; align-items: center; gap: 5px; padding: 0 4px; }
+    .tut-zoom-candies { display: flex; align-items: center; justify-content: center; width: 62px; height: 32px; font-size: 16px; line-height: 1; letter-spacing: -1px; white-space: nowrap; background: #8d5a32; border: 2px solid #d9a45f; border-radius: 8px; box-shadow: 0 2px 0 #4e2e17; }
+    .tut-zoom-packbtn { width: 44px; height: 42px; border-radius: 10px; background: linear-gradient(180deg,#66bb6a,#2e7d32); border: 2px solid #fff3d0; box-shadow: 0 3px 0 #1b5e20; color: #fff; font-size: 13px; font-weight: 900; display: flex; align-items: center; justify-content: center; animation: tutPackBeat 1.1s ease-in-out infinite; }
+    @keyframes tutPackBeat { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); box-shadow: 0 3px 0 #1b5e20, 0 0 0 5px rgba(67,160,71,.25); } }
+    .tut-zoom-danger { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; }
+    .tut-zoom-warn { font-size: 9px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#ff5a45,#c62828); border: 1.5px solid #ffe09a; border-radius: 999px; padding: 2px 6px; white-space: nowrap; animation: tutWarnPulse .7s ease-in-out infinite; }
+    @keyframes tutWarnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    .tut-zoom-grid { font-size: 18px; line-height: 1.2; letter-spacing: 2px; background: #fff7e8; border: 2px solid #f0c36b; border-top: 2px solid #e57373; border-radius: 8px; padding: 2px 5px; }
 
     /* ===== Result ===== */
     .result { z-index: 1; overflow-y: auto; padding: 16px 14px 28px; background: linear-gradient(180deg, #fff8ec 0%, #ffeccf 100%); }
@@ -299,6 +293,7 @@
   </div>
 
   <section id="homeScreen" class="screen home">
+    <button id="homeHelpBtn" class="home-mute home-help" aria-label="玩法教学">?</button>
     <button id="homeMuteBtn" class="home-mute" aria-label="声音">🔊</button>
     <div class="home-stage">
       <div class="home-rays"></div>
@@ -314,7 +309,7 @@
       <div id="homeBest" class="home-best">🏆 0</div>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.1</div>
+    <div class="home-foot">玩法验证原型 v0.10.2</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -323,6 +318,7 @@
       <div class="progress-dots" id="progressDots"></div>
       <div class="coin-pill" id="coinPill"><span>🎖️</span><span id="coinText">0</span></div>
       <div id="comboBadge" class="combo-badge hidden">🔥 x2</div>
+      <button id="helpBtn" class="hud-mute hud-help" aria-label="玩法教学">?</button>
       <button id="muteBtn" class="hud-mute" aria-label="声音">🔊</button>
     </div>
     <div id="feverBanner" class="fever-banner hidden">🔥 爆单 ×2 <span id="feverTime"></span></div>
@@ -358,42 +354,34 @@
   <section id="resultScreen" class="screen result hidden"></section>
 
   <div id="tutorialOverlay" class="tutorial hidden" aria-hidden="true">
-    <div class="tutorial-card">
-      <button id="tutorialSkip" class="tutorial-skip">跳过</button>
-      <div class="tutorial-kicker">5 秒学会玩法</div>
-      <div class="tutorial-stage">
-        <div class="tut-scene tut-scene-1" data-scene="0">
-          <div class="tut-row">
-            <div class="tut-card">🥜</div>
-            <div class="tut-card tut-target">🍬</div>
-            <div class="tut-card">🚗</div>
-          </div>
-          <div class="tut-fly">🍬</div>
-          <div class="tut-hand">👆</div>
-          <div class="tut-tray"><span></span><span></span><span><b class="tut-land">🍬</b></span><span></span><span></span></div>
-        </div>
-        <div class="tut-scene tut-scene-2" data-scene="1">
-          <div class="tut-order"><span>二姨要</span><span class="tut-mini">🍬🍬🍬</span></div>
-          <div class="tut-tray">
-            <span class="filled"><b class="tut-same" style="--d:.05s">🍬</b></span>
-            <span class="filled"><b class="tut-same" style="--d:.18s">🍬</b></span>
-            <span class="filled"><b class="tut-same" style="--d:.31s">🍬</b></span>
-            <span></span><span></span>
-          </div>
-          <div class="tut-pack">打包</div>
-          <div class="tut-score">+体面值</div>
-        </div>
-        <div class="tut-scene tut-scene-3" data-scene="2">
-          <div class="tut-warn">⚠️ 年货快堆不下了！</div>
-          <div class="tut-grid">
-            <span style="--d:.04s">🍬</span><span style="--d:.10s">🧧</span><span style="--d:.16s">🥜</span><span style="--d:.22s">🚗</span>
-            <span style="--d:.28s">🍫</span><span style="--d:.34s">🏮</span><span style="--d:.40s">🥛</span><span style="--d:.46s">🦀</span>
-            <span style="--d:.52s">🍎</span><span style="--d:.58s">🎮</span><span style="--d:.64s">🍮</span><span style="--d:.70s">🥓</span>
-          </div>
+    <div id="tutSpotlight" class="tut-spotlight"></div>
+    <div id="tutArrow" class="tut-arrow">
+      <div class="tut-arrow-in">
+        <svg viewBox="0 0 86 44" aria-hidden="true">
+          <path d="M4 22 H56" stroke="#fff7d6" stroke-width="14" stroke-linecap="round"/>
+          <path d="M4 22 H56" stroke="#e53935" stroke-width="7" stroke-linecap="round"/>
+          <path d="M50 4 L80 22 L50 40 Z" fill="#e53935" stroke="#fff7d6" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M53 9 L73 22 L53 35 Z" fill="#e53935"/>
+        </svg>
+      </div>
+    </div>
+    <div id="tutCoach" class="tut-coach coach-bottom">
+      <div class="tut-head">
+        <span id="tutStep" class="tut-step">1/3</span>
+        <span id="tutTitle" class="tut-title">点年货，收进托盘</span>
+      </div>
+      <div class="tut-body">
+        <div id="tutZoom" class="tut-zoom"></div>
+        <div id="tutDesc" class="tut-desc"></div>
+      </div>
+      <div class="tut-progress"><i id="tutProgress"></i></div>
+      <div class="tut-foot">
+        <div class="tutorial-dots"><i class="on"></i><i></i><i></i></div>
+        <div class="tut-btns">
+          <button id="tutorialSkip" class="tut-btn">跳过</button>
+          <button id="tutorialNext" class="tut-btn primary">下一步</button>
         </div>
       </div>
-      <div id="tutorialTitle" class="tutorial-title">点年货 → 收进托盘</div>
-      <div class="tutorial-dots"><i class="on"></i><i></i><i></i></div>
     </div>
   </div>
 
@@ -401,7 +389,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.1"></script>
+<script src="game-logic.js?v=0.10.2"></script>
 <script>
 (function () {
   'use strict';
@@ -423,6 +411,7 @@
   var introTimer = null;
   var dangerTimer = null;
   var dangerActive = false;
+  var tutorialActive = false;
   var DEV_MODE = /[?&]dev=1(?:&|$)/.test(window.location.search);
 
   var GOLD_SVG = '<svg class="ingot-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ingotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M7 43c0-6 8-11 17-12 2-9 14-9 16 0 9 1 17 6 17 12 0 7-11 9-25 9s-25-2-25-9z" fill="url(#ingotGrad)" stroke="#b36b00" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="29" rx="9" ry="4.6" fill="#fff0a0" stroke="#c47d00" stroke-width="2"/><path d="M13 43c8 4 30 4 38 0" fill="none" stroke="#fff9cf" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg>';
@@ -431,7 +420,7 @@
   var BEST_KEY = 'nianhuo_prototype_best_v9';
   var CLEAR_KEY = 'nianhuo_prototype_clear_v9';
   var ENDLESS_KEY = 'nianhuo_prototype_endless_v9';
-  var TUTORIAL_KEY = 'nianhuo_prototype_tutorial_v10';
+  var TUTORIAL_KEY = 'nianhuo_prototype_tutorial_v102';
 
   function storageGet(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -629,48 +618,178 @@
   }
 
   var tutorialTimers = [];
-  var TUTORIAL_TITLES = ['点年货 → 收进托盘', '凑 3 个相同 → 点打包', '别让年货堆成山！'];
-  var TUTORIAL_DURATIONS = [1700, 1800, 1600];
+  var TUTORIAL_STEPS = [
+    { title: '点年货，收进托盘', desc: '点轨道上的年货卡，它会飞进下方的 5 格托盘。', dur: 2200 },
+    { title: '凑 3 个相同，点「打包」', desc: '三个一样就能交差、让年货变少；不是亲戚要的也能「消除」。', dur: 2400 },
+    { title: '别让年货堆成山', desc: '年货堆到最下面会失败；多凑三连清掉年货才安全。', dur: 2200 }
+  ];
   function clearTutorialTimers() {
     for (var i = 0; i < tutorialTimers.length; i++) clearTimeout(tutorialTimers[i]);
     tutorialTimers = [];
   }
-  function showTutorial(done) {
-    var overlay = $('tutorialOverlay');
-    var scenes = overlay.querySelectorAll('.tut-scene');
-    var dots = overlay.querySelectorAll('.tutorial-dots i');
-    var title = $('tutorialTitle');
+  function padRect(r, p) {
+    return { left: r.left - p, top: r.top - p, width: r.width + p * 2, height: r.height + p * 2 };
+  }
+  function runTutorial(done) {
+    if (!session) { if (done) done(); return; }
+    tutorialActive = true;
     clearTutorialTimers();
+    var overlay = $('tutorialOverlay');
+    var spotlight = $('tutSpotlight');
+    var arrow = $('tutArrow');
+    var coach = $('tutCoach');
+    var zoomEl = $('tutZoom');
+    var descEl = $('tutDesc');
+    var titleEl = $('tutTitle');
+    var stepEl = $('tutStep');
+    var progressEl = $('tutProgress');
+    var dots = overlay.querySelectorAll('.tutorial-dots i');
+    var nextBtn = $('tutorialNext');
+    var skipBtn = $('tutorialSkip');
+    var snapSnake = session.snake.slice();
+    var snapTray = session.tray.slice();
+    var needId = null;
+    for (var ri = 0; ri < session.currentReqs.length; ri++) {
+      if (!session.currentReqs[ri].done) { needId = session.currentReqs[ri].itemId; break; }
+    }
+    if (!needId) needId = session.currentReqs.length ? session.currentReqs[0].itemId : 'candy';
+    var item = G.getItem(needId);
     var idx = 0;
     var finished = false;
+    var autoTimer = null;
+
+    function restoreState() {
+      if (!session) return;
+      session.snake = snapSnake.slice();
+      session.tray = snapTray.slice();
+    }
+    function placeSpotlight(r) {
+      var ar = document.querySelector('.app').getBoundingClientRect();
+      spotlight.style.left = (r.left - ar.left) + 'px';
+      spotlight.style.top = (r.top - ar.top) + 'px';
+      spotlight.style.width = r.width + 'px';
+      spotlight.style.height = r.height + 'px';
+    }
+    function placeArrowAndCoach(rects) {
+      var ar = document.querySelector('.app').getBoundingClientRect();
+      var tr = rects.arrowTarget;
+      var ty = tr.top + tr.height / 2 - ar.top;
+      var useBottom = ty < ar.height * 0.52;
+      coach.classList.toggle('coach-bottom', useBottom);
+      coach.classList.toggle('coach-top', !useBottom);
+      var cr = coach.getBoundingClientRect();
+      var acx = cr.left + cr.width / 2 - ar.left;
+      var acy = cr.top + cr.height / 2 - ar.top;
+      var tcx = tr.left + tr.width / 2 - ar.left;
+      var tcy = tr.top + tr.height / 2 - ar.top;
+      var dx = tcx - acx;
+      var dy = tcy - acy;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ux = dx / dist;
+      var uy = dy / dist;
+      var back = Math.min(112, Math.max(60, dist * 0.42));
+      var tailX = tcx - ux * back;
+      var tailY = tcy - uy * back;
+      arrow.style.left = tailX + 'px';
+      arrow.style.top = (tailY - 22) + 'px';
+      arrow.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
+    }
+    function zoomHtml(i) {
+      if (i === 0) return '<div class="tut-zoom-card">' + item.icon + '</div><i class="tut-tap-hand">👆</i>';
+      if (i === 1) return '<div class="tut-zoom-pack"><div class="tut-zoom-candies">' + item.icon + item.icon + item.icon + '</div><div class="tut-zoom-packbtn">打包</div></div><i class="tut-tap-hand">👆</i>';
+      return '<div class="tut-zoom-danger"><div class="tut-zoom-warn">⚠️ 年货快堆不下了！</div><div class="tut-zoom-grid">🍬🧧🥜🚗<br>🍫🏮🥛🦀</div></div>';
+    }
+    function stageStep(i) {
+      restoreState();
+      if (i === 0) {
+        renderGame();
+        var targetUid = null;
+        for (var k = 0; k < session.snake.length; k++) {
+          if (session.snake[k].itemId === needId) { targetUid = session.snake[k].uid; break; }
+        }
+        if (targetUid == null && session.snake.length) targetUid = session.snake[0].uid;
+        var el = snakeDom[targetUid];
+        var r = el ? el.getBoundingClientRect() : $('snakeScene').getBoundingClientRect();
+        return { spot: padRect(r, 7), arrowTarget: r };
+      }
+      if (i === 1) {
+        session.snake = snapSnake.slice();
+        session.tray = [needId, needId, needId];
+        renderGame();
+        var zone = document.querySelector('.tray-zone') || $('trayBox');
+        var zr = zone.getBoundingClientRect();
+        var pr = $('packBtn').getBoundingClientRect();
+        return { spot: padRect(zr, 5), arrowTarget: pr };
+      }
+      session.tray = [];
+      session.snake = [];
+      var normal = G.DATA.items.filter(function (it) { return !it.special; });
+      var len = session.capacity - 1;
+      for (var n = 0; n < len; n++) {
+        session.snake.push({ uid: 900000 + n, itemId: normal[n % normal.length].id });
+      }
+      renderGame();
+      var sceneRect = $('snakeScene').getBoundingClientRect();
+      var bottomPath = snakeLayout ? snakeLayout.path[session.capacity - G.DATA.rules.pathCols] : null;
+      var cardSize = snakeLayout ? snakeLayout.card : 44;
+      if (bottomPath) {
+        var rowTop = sceneRect.top + bottomPath.y - cardSize / 2 - 5;
+        var rr = { left: sceneRect.left + 6, top: rowTop, width: sceneRect.width - 12, height: cardSize + 10 };
+        return { spot: rr, arrowTarget: rr };
+      }
+      return { spot: sceneRect, arrowTarget: sceneRect };
+    }
     function setStep(i) {
       idx = i;
-      for (var k = 0; k < scenes.length; k++) scenes[k].classList.toggle('active', k === i);
+      clearTimeout(autoTimer);
       for (var d = 0; d < dots.length; d++) dots[d].classList.toggle('on', d === i);
-      title.textContent = TUTORIAL_TITLES[i];
+      stepEl.textContent = (i + 1) + '/' + TUTORIAL_STEPS.length;
+      titleEl.textContent = TUTORIAL_STEPS[i].title;
+      descEl.textContent = TUTORIAL_STEPS[i].desc;
+      zoomEl.innerHTML = zoomHtml(i);
+      nextBtn.textContent = i === TUTORIAL_STEPS.length - 1 ? '开始装盒' : '下一步';
+      var rects = stageStep(i);
+      placeSpotlight(rects.spot);
+      placeArrowAndCoach(rects);
+      progressEl.style.animation = 'none';
+      void progressEl.offsetWidth;
+      progressEl.style.animation = 'tutProgressFill ' + TUTORIAL_STEPS[i].dur + 'ms linear forwards';
+      autoTimer = setTimeout(function () {
+        if (finished) return;
+        if (idx < TUTORIAL_STEPS.length - 1) setStep(idx + 1);
+        else finish();
+      }, TUTORIAL_STEPS[i].dur);
+    }
+    function cleanup() {
+      clearTimeout(autoTimer);
+      tutorialActive = false;
+      restoreState();
+      overlay.classList.add('hidden');
+      nextBtn.onclick = null;
+      skipBtn.onclick = null;
+      if (session && currentScreen === 'game') {
+        $('gameScreen').classList.remove('intro');
+        renderGame();
+      }
     }
     function finish() {
       if (finished) return;
       finished = true;
-      clearTutorialTimers();
-      overlay.classList.add('hidden');
-      $('tutorialSkip').onclick = null;
+      cleanup();
       markTutorialSeen();
       if (done) done();
     }
-    function schedule() {
-      tutorialTimers.push(setTimeout(function () {
-        if (finished) return;
-        if (idx < scenes.length - 1) { setStep(idx + 1); schedule(); }
-        else finish();
-      }, TUTORIAL_DURATIONS[idx]));
+    function advance() {
+      if (finished) return;
+      if (idx < TUTORIAL_STEPS.length - 1) setStep(idx + 1);
+      else finish();
     }
-    for (var r = 0; r < scenes.length; r++) scenes[r].classList.remove('active');
-    $('tutorialSkip').onclick = finish;
+    nextBtn.onclick = advance;
+    skipBtn.onclick = finish;
+    restoreState();
     overlay.classList.remove('hidden');
     void overlay.offsetWidth;
     setStep(0);
-    schedule();
   }
 
   function launchSession(opts) {
@@ -680,6 +799,7 @@
     stopBgm();
     stopDangerAudio();
     dangerActive = false;
+    var wantsTutorial = !!opts.tutorial;
     session = new G.GameSession(opts);
     snakeDom = {};
     snakeLayout = null;
@@ -693,6 +813,20 @@
     var entry = $('snakeEntry');
     if (entry) entry.classList.remove('open');
     showScreen('game');
+    if (wantsTutorial) {
+      $('gameScreen').classList.remove('intro');
+      if (entry) entry.classList.add('open');
+      requestAnimationFrame(function () {
+        if (!session) return;
+        renderGame();
+        runTutorial(function () {
+          if (!session || session.phase !== 'playing') return;
+          startTimer();
+          startBgm();
+        });
+      });
+      return;
+    }
     $('gameScreen').classList.add('intro');
     requestAnimationFrame(function () {
       if (!session) return;
@@ -742,11 +876,11 @@
     }, maxDelay + 40);
   }
 
-  function startGame(levelIndex) {
+  function startGame(levelIndex, forceTutorial) {
     var lv = typeof levelIndex === 'number' ? levelIndex : 0;
     if (lv >= 1 && !hasCleared(1)) { showToast('先过第一关才能解锁'); return; }
-    if (lv === 0 && !hasSeenTutorial()) {
-      showTutorial(function () { launchSession({ avoidTitle: lastResultTitle, level: lv }); });
+    if (lv === 0 && (forceTutorial || !hasSeenTutorial())) {
+      launchSession({ avoidTitle: lastResultTitle, level: lv, tutorial: true });
       return;
     }
     launchSession({ avoidTitle: lastResultTitle, level: lv });
@@ -807,7 +941,9 @@
     if (scene) scene.classList.toggle('danger', danger);
     var db = $('dangerBanner');
     if (db) db.classList.toggle('hidden', !danger);
-    if (danger && !dangerActive) {
+    if (tutorialActive) {
+      if (dangerActive) { dangerActive = false; stopDangerAudio(); }
+    } else if (danger && !dangerActive) {
       dangerActive = true;
       if (soundOn) { sfxDangerAlert(); startDangerAudio(); }
     } else if (!danger && dangerActive) {
@@ -1223,6 +1359,21 @@
     }
   }
 
+  function replayTutorial() {
+    if (tutorialActive || !session || session.phase !== 'playing' || currentScreen !== 'game') return;
+    clearIntroTimer();
+    $('gameScreen').classList.remove('intro');
+    stopTimer();
+    stopBgm();
+    stopDangerAudio();
+    dangerActive = false;
+    runTutorial(function () {
+      if (!session || session.phase !== 'playing') return;
+      startTimer();
+      if (soundOn) startBgm();
+    });
+  }
+
   function renderResult(report) {
     stopTimer();
     stopBgm();
@@ -1383,6 +1534,8 @@
     showToast('已重置进度');
   };
   $('backHomeBtn').onclick = goHome;
+  $('helpBtn').onclick = replayTutorial;
+  $('homeHelpBtn').onclick = function () { startGame(0, true); };
   $('muteBtn').onclick = toggleSound;
   $('homeMuteBtn').onclick = toggleSound;
 
