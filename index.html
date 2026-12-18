@@ -82,6 +82,8 @@
     .home-best { margin-top: 14px; font-size: 12px; font-weight: 800; color: #8a4b12; background: rgba(255,255,255,.55); padding: 4px 12px; border-radius: 999px; white-space: nowrap; }
     .home-foot { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 10px; color: rgba(110,50,20,.5); letter-spacing: 1px; }
     .home-reset { position: relative; margin-top: 8px; font-size: 11px; color: rgba(110,50,20,.65); text-decoration: underline; padding: 6px 10px; }
+    .home-tutorial { position: relative; margin-top: 9px; padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 800; color: #8a4b12; background: rgba(255,255,255,.72); border: 1.5px solid #e8c28f; box-shadow: 0 2px 0 #d9b27a; letter-spacing: 1px; }
+    .home-tutorial:active { transform: translateY(1px); box-shadow: 0 1px 0 #d9b27a; }
     .home-level2.locked { opacity: .6; }
     .home-mute { position: absolute; top: 14px; right: 14px; width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.66); font-size: 18px; box-shadow: 0 3px 0 rgba(190,140,90,.35); z-index: 5; }
     .home-help { left: 14px; right: auto; font-size: 19px; font-weight: 900; color: #9a5b30; }
@@ -217,7 +219,14 @@
     @keyframes tutPop { from { transform: scale(.94); opacity: .5; } to { transform: scale(1); opacity: 1; } }
     .tut-coach.coach-bottom { bottom: 92px; }
     .tut-coach.coach-top { top: 16px; }
-    .tut-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; }
+    .tut-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding-right: 54px; }
+    .tut-close { position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 800; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 3px 9px; z-index: 2; }
+    .tutorial.paused .tut-zoom-card,
+    .tutorial.paused .tut-tap-hand,
+    .tutorial.paused .tut-zoom-packbtn,
+    .tutorial.paused .tut-zoom-warn,
+    .tutorial.paused .tut-arrow-in,
+    .tutorial.paused .tut-spotlight::after { animation-play-state: paused; }
     .tut-step { flex: 0 0 auto; font-size: 10px; font-weight: 900; color: #fff; background: #d32f2f; border-radius: 999px; padding: 2px 7px; letter-spacing: .5px; }
     .tut-title { font-size: 16px; font-weight: 900; color: #8e1b1b; letter-spacing: .5px; line-height: 1.2; }
     .tut-body { display: flex; align-items: center; gap: 10px; }
@@ -235,6 +244,8 @@
     .tut-btn { padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; box-shadow: 0 2px 0 #d9b27a; }
     .tut-btn.primary { color: #fff; background: linear-gradient(180deg,#ff5a45,#d32f2f); border-color: #d32f2f; box-shadow: 0 3px 0 #8e1b1b; padding: 8px 16px; font-size: 13px; }
     .tut-btn:active { transform: translateY(1px); }
+    .tut-btn.small { padding: 6px 8px; font-size: 11px; }
+    .tut-btn:disabled { opacity: .38; }
     .tut-tap-hand { position: absolute; right: 4px; bottom: 2px; font-size: 24px; font-style: normal; animation: tutTapHand .95s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); z-index: 2; }
     @keyframes tutTapHand { 0%,100% { transform: translate(2px,2px) scale(1); } 45% { transform: translate(-6px,-6px) scale(.9); } 60% { transform: translate(-6px,-6px) scale(.86); } }
     .tut-zoom-card { position: relative; width: 54px; height: 54px; border-radius: 15px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 4px 0 #d9a45f; display: flex; align-items: center; justify-content: center; font-size: 33px; animation: tutCardPulse 1.1s ease-in-out infinite; }
@@ -307,9 +318,10 @@
       </div>
       <button id="startBtn" class="home-start">开装 · 第一关</button>
       <div id="homeBest" class="home-best">🏆 0</div>
+      <button id="homeTutorialBtn" class="home-tutorial">▶ 单独看玩法教学</button>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.2</div>
+    <div class="home-foot">玩法验证原型 v0.10.3</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -366,6 +378,7 @@
       </div>
     </div>
     <div id="tutCoach" class="tut-coach coach-bottom">
+      <button id="tutorialSkip" class="tut-close">跳过</button>
       <div class="tut-head">
         <span id="tutStep" class="tut-step">1/3</span>
         <span id="tutTitle" class="tut-title">点年货，收进托盘</span>
@@ -378,8 +391,10 @@
       <div class="tut-foot">
         <div class="tutorial-dots"><i class="on"></i><i></i><i></i></div>
         <div class="tut-btns">
-          <button id="tutorialSkip" class="tut-btn">跳过</button>
-          <button id="tutorialNext" class="tut-btn primary">下一步</button>
+          <button id="tutPrev" class="tut-btn small">◀ 上一步</button>
+          <button id="tutReplay" class="tut-btn small">↻ 重看</button>
+          <button id="tutPause" class="tut-btn small">⏸ 暂停</button>
+          <button id="tutorialNext" class="tut-btn primary">下一步 ▶</button>
         </div>
       </div>
     </div>
@@ -389,7 +404,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.2"></script>
+<script src="game-logic.js?v=0.10.3"></script>
 <script>
 (function () {
   'use strict';
@@ -630,7 +645,7 @@
   function padRect(r, p) {
     return { left: r.left - p, top: r.top - p, width: r.width + p * 2, height: r.height + p * 2 };
   }
-  function runTutorial(done) {
+  function runTutorial(done, mode) {
     if (!session) { if (done) done(); return; }
     tutorialActive = true;
     clearTutorialTimers();
@@ -644,8 +659,13 @@
     var stepEl = $('tutStep');
     var progressEl = $('tutProgress');
     var dots = overlay.querySelectorAll('.tutorial-dots i');
+    var prevBtn = $('tutPrev');
+    var replayBtn = $('tutReplay');
+    var pauseBtn = $('tutPause');
     var nextBtn = $('tutorialNext');
     var skipBtn = $('tutorialSkip');
+    var lastNextLabel = mode === 'standalone' ? '看完了' : (mode === 'replay' ? '继续游戏' : '开始装盒');
+    var skipLabel = mode === 'standalone' ? '返回首页' : (mode === 'replay' ? '继续游戏' : '跳过');
     var snapSnake = session.snake.slice();
     var snapTray = session.tray.slice();
     var needId = null;
@@ -657,6 +677,9 @@
     var idx = 0;
     var finished = false;
     var autoTimer = null;
+    var paused = false;
+    var remaining = 0;
+    var stepStart = 0;
 
     function restoreState() {
       if (!session) return;
@@ -739,6 +762,18 @@
       }
       return { spot: sceneRect, arrowTarget: sceneRect };
     }
+    function updatePauseUI() {
+      pauseBtn.textContent = paused ? '▶ 播放' : '⏸ 暂停';
+      overlay.classList.toggle('paused', paused);
+    }
+    function scheduleAuto(ms) {
+      clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () {
+        if (finished || paused) return;
+        if (idx < TUTORIAL_STEPS.length - 1) setStep(idx + 1);
+        else finish(true);
+      }, ms);
+    }
     function setStep(i) {
       idx = i;
       clearTimeout(autoTimer);
@@ -747,24 +782,51 @@
       titleEl.textContent = TUTORIAL_STEPS[i].title;
       descEl.textContent = TUTORIAL_STEPS[i].desc;
       zoomEl.innerHTML = zoomHtml(i);
-      nextBtn.textContent = i === TUTORIAL_STEPS.length - 1 ? '开始装盒' : '下一步';
+      nextBtn.textContent = i === TUTORIAL_STEPS.length - 1 ? lastNextLabel : '下一步 ▶';
+      prevBtn.disabled = i === 0;
+      skipBtn.textContent = skipLabel;
       var rects = stageStep(i);
       placeSpotlight(rects.spot);
       placeArrowAndCoach(rects);
+      var dur = TUTORIAL_STEPS[i].dur;
+      remaining = dur;
       progressEl.style.animation = 'none';
       void progressEl.offsetWidth;
-      progressEl.style.animation = 'tutProgressFill ' + TUTORIAL_STEPS[i].dur + 'ms linear forwards';
-      autoTimer = setTimeout(function () {
-        if (finished) return;
-        if (idx < TUTORIAL_STEPS.length - 1) setStep(idx + 1);
-        else finish();
-      }, TUTORIAL_STEPS[i].dur);
+      progressEl.style.animation = 'tutProgressFill ' + dur + 'ms linear forwards';
+      if (paused) {
+        progressEl.style.animationPlayState = 'paused';
+      } else {
+        progressEl.style.animationPlayState = 'running';
+        stepStart = performance.now();
+        scheduleAuto(dur);
+      }
+      updatePauseUI();
+    }
+    function togglePause() {
+      if (finished) return;
+      if (!paused) {
+        paused = true;
+        remaining = Math.max(0, remaining - (performance.now() - stepStart));
+        clearTimeout(autoTimer);
+        progressEl.style.animationPlayState = 'paused';
+      } else {
+        paused = false;
+        stepStart = performance.now();
+        progressEl.style.animationPlayState = 'running';
+        scheduleAuto(Math.max(120, remaining));
+      }
+      updatePauseUI();
     }
     function cleanup() {
       clearTimeout(autoTimer);
       tutorialActive = false;
-      restoreState();
+      paused = false;
       overlay.classList.add('hidden');
+      overlay.classList.remove('paused');
+      restoreState();
+      prevBtn.onclick = null;
+      replayBtn.onclick = null;
+      pauseBtn.onclick = null;
       nextBtn.onclick = null;
       skipBtn.onclick = null;
       if (session && currentScreen === 'game') {
@@ -772,20 +834,22 @@
         renderGame();
       }
     }
-    function finish() {
+    function finish(completedAll) {
       if (finished) return;
       finished = true;
       cleanup();
-      markTutorialSeen();
-      if (done) done();
+      if (mode !== 'standalone') markTutorialSeen();
+      if (done) done(completedAll);
     }
-    function advance() {
+    prevBtn.onclick = function () { if (!finished && idx > 0) setStep(idx - 1); };
+    replayBtn.onclick = function () { if (!finished) setStep(idx); };
+    pauseBtn.onclick = togglePause;
+    nextBtn.onclick = function () {
       if (finished) return;
       if (idx < TUTORIAL_STEPS.length - 1) setStep(idx + 1);
-      else finish();
-    }
-    nextBtn.onclick = advance;
-    skipBtn.onclick = finish;
+      else finish(true);
+    };
+    skipBtn.onclick = function () { finish(false); };
     restoreState();
     overlay.classList.remove('hidden');
     void overlay.offsetWidth;
@@ -800,6 +864,7 @@
     stopDangerAudio();
     dangerActive = false;
     var wantsTutorial = !!opts.tutorial;
+    var tutorialMode = opts.tutorialMode || 'first';
     session = new G.GameSession(opts);
     snakeDom = {};
     snakeLayout = null;
@@ -820,10 +885,11 @@
         if (!session) return;
         renderGame();
         runTutorial(function () {
+          if (tutorialMode === 'standalone') { goHome(); return; }
           if (!session || session.phase !== 'playing') return;
           startTimer();
           startBgm();
-        });
+        }, tutorialMode);
       });
       return;
     }
@@ -876,14 +942,18 @@
     }, maxDelay + 40);
   }
 
-  function startGame(levelIndex, forceTutorial) {
+  function startGame(levelIndex) {
     var lv = typeof levelIndex === 'number' ? levelIndex : 0;
     if (lv >= 1 && !hasCleared(1)) { showToast('先过第一关才能解锁'); return; }
-    if (lv === 0 && (forceTutorial || !hasSeenTutorial())) {
-      launchSession({ avoidTitle: lastResultTitle, level: lv, tutorial: true });
+    if (lv === 0 && !hasSeenTutorial()) {
+      launchSession({ avoidTitle: lastResultTitle, level: lv, tutorial: true, tutorialMode: 'first' });
       return;
     }
     launchSession({ avoidTitle: lastResultTitle, level: lv });
+  }
+
+  function startTutorialPreview() {
+    launchSession({ level: 0, tutorial: true, tutorialMode: 'standalone' });
   }
 
   function startEndless() {
@@ -1371,7 +1441,7 @@
       if (!session || session.phase !== 'playing') return;
       startTimer();
       if (soundOn) startBgm();
-    });
+    }, 'replay');
   }
 
   function renderResult(report) {
@@ -1535,7 +1605,8 @@
   };
   $('backHomeBtn').onclick = goHome;
   $('helpBtn').onclick = replayTutorial;
-  $('homeHelpBtn').onclick = function () { startGame(0, true); };
+  $('homeHelpBtn').onclick = startTutorialPreview;
+  $('homeTutorialBtn').onclick = startTutorialPreview;
   $('muteBtn').onclick = toggleSound;
   $('homeMuteBtn').onclick = toggleSound;
 
