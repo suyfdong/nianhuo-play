@@ -219,6 +219,13 @@
     @keyframes tutPop { from { transform: scale(.94); opacity: .5; } to { transform: scale(1); opacity: 1; } }
     .tut-coach.coach-bottom { bottom: 92px; }
     .tut-coach.coach-top { top: 16px; }
+    .tut-coach.compact { padding: 8px 11px 7px; }
+    .tut-coach.compact .tut-head { margin-bottom: 3px; }
+    .tut-coach.compact .tut-body { display: block; }
+    .tut-coach.compact .tut-zoom { display: none; }
+    .tut-coach.compact .tut-desc { font-size: 11.5px; line-height: 1.4; }
+    .tut-coach.compact .tut-progress { margin-top: 6px; }
+    .tut-coach.compact .tut-foot { margin-top: 5px; }
     .tut-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding-right: 54px; }
     .tut-close { position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 800; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 3px 9px; z-index: 2; }
     .tutorial.paused .tut-zoom-card,
@@ -267,7 +274,7 @@
     .tut-seq-ring { position: absolute; z-index: 2; border-radius: 16px; border: 3px solid #ffd54f; box-shadow: 0 0 0 3px rgba(255,213,79,.35), 0 0 18px rgba(255,193,7,.85); opacity: 0; animation: tutSeqRing 1.8s ease-out var(--delay, 0ms) both; }
     @keyframes tutSeqRing { 0% { opacity: 0; transform: scale(.9); } 4% { opacity: 1; transform: scale(1); } 14% { transform: scale(1.08); } 24% { opacity: 1; } 38%,100% { opacity: 0; transform: scale(1.02); } }
     .tut-seq-arrow { position: absolute; z-index: 4; width: 86px; height: 44px; transform-origin: 0 22px; opacity: 0; animation: tutSeqArrow 1.85s linear var(--delay, 0ms) both; filter: drop-shadow(0 3px 3px rgba(40,10,0,.35)); }
-    @keyframes tutSeqArrow { 0% { opacity: 0; } 4% { opacity: 1; } 80% { opacity: 1; } 90%,100% { opacity: 0; } }
+    @keyframes tutSeqArrow { 0% { opacity: 0; } 4% { opacity: 1; } 20% { opacity: 1; } 32%,100% { opacity: 0; } }
     .tut-seq-ghost { position: absolute; border-radius: 12px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 4px 0 #d9a45f, 0 6px 10px rgba(80,40,10,.22); display: flex; align-items: center; justify-content: center; opacity: 0; z-index: 3; animation: tutGhostFly 1.8s ease-out var(--delay, 0ms) both; }
     @keyframes tutGhostFly {
       0% { opacity: 0; transform: translate(0,0) rotate(0) scale(1); }
@@ -386,7 +393,7 @@
       <button id="homeTutorialBtn" class="home-tutorial">▶ 单独看玩法教学</button>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.4</div>
+    <div class="home-foot">玩法验证原型 v0.10.5</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -470,7 +477,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.4"></script>
+<script src="game-logic.js?v=0.10.5"></script>
 <script>
 (function () {
   'use strict';
@@ -963,6 +970,7 @@
       nextBtn.textContent = i === TUTORIAL_STEPS.length - 1 ? lastNextLabel : '下一步 ▶';
       prevBtn.disabled = i === 0;
       skipBtn.textContent = skipLabel;
+      coach.classList.toggle('compact', i === 1);
       var rects = stageStep(i);
       placeSpotlight(rects.spot);
       placeArrowAndCoach(rects, i === 1);
