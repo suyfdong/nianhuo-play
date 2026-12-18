@@ -12,7 +12,7 @@
       name: '年货礼盒大作战',
       slogan: '给亲戚装年货礼盒',
       reportTitle: '今年过年战报',
-      version: '0.10.10'
+      version: '0.10.11'
     },
     rules: {
       pathCapacity: 72,
@@ -70,8 +70,8 @@
       relativeCount: 8,
       rules: {
         startLength: 6,
-        spawnIntervalStart: 0.85,
-        spawnIntervalMin: 0.48,
+        spawnIntervalStart: 0.9,
+        spawnIntervalMin: 0.52,
         spawnAccelPerRelative: 0.042,
         spawnAccelPerPack: 0.012,
         neededChance: 0.27,
