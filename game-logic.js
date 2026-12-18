@@ -12,7 +12,7 @@
       name: '年货礼盒大作战',
       slogan: '给亲戚装年货礼盒',
       reportTitle: '今年过年战报',
-      version: '0.10.3'
+      version: '0.10.4'
     },
     rules: {
       pathCapacity: 72,

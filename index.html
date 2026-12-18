@@ -241,10 +241,10 @@
     .tutorial-dots i { width: 7px; height: 7px; border-radius: 50%; background: #e3c49a; transition: all .2s; }
     .tutorial-dots i.on { width: 18px; background: #d32f2f; }
     .tut-btns { display: flex; gap: 6px; align-items: center; }
-    .tut-btn { padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 900; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; box-shadow: 0 2px 0 #d9b27a; }
+    .tut-btn { padding: 7px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 900; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; box-shadow: 0 2px 0 #d9b27a; white-space: nowrap; }
     .tut-btn.primary { color: #fff; background: linear-gradient(180deg,#ff5a45,#d32f2f); border-color: #d32f2f; box-shadow: 0 3px 0 #8e1b1b; padding: 8px 16px; font-size: 13px; }
     .tut-btn:active { transform: translateY(1px); }
-    .tut-btn.small { padding: 6px 8px; font-size: 11px; }
+    .tut-btn.small { padding: 6px 7px; font-size: 11px; }
     .tut-btn:disabled { opacity: .38; }
     .tut-tap-hand { position: absolute; right: 4px; bottom: 2px; font-size: 24px; font-style: normal; animation: tutTapHand .95s ease-in-out infinite; filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); z-index: 2; }
     @keyframes tutTapHand { 0%,100% { transform: translate(2px,2px) scale(1); } 45% { transform: translate(-6px,-6px) scale(.9); } 60% { transform: translate(-6px,-6px) scale(.86); } }
@@ -258,6 +258,71 @@
     .tut-zoom-warn { font-size: 9px; font-weight: 900; color: #fff; background: linear-gradient(180deg,#ff5a45,#c62828); border: 1.5px solid #ffe09a; border-radius: 999px; padding: 2px 6px; white-space: nowrap; animation: tutWarnPulse .7s ease-in-out infinite; }
     @keyframes tutWarnPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
     .tut-zoom-grid { font-size: 18px; line-height: 1.2; letter-spacing: 2px; background: #fff7e8; border: 2px solid #f0c36b; border-top: 2px solid #e57373; border-radius: 8px; padding: 2px 5px; }
+
+    .tut-fx { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+    .tutorial.paused .tut-fx *,
+    .tutorial.paused .tut-seq-ghost,
+    .app.tut-paused .snake-card.tut-tapped,
+    .app.tut-paused .snake-card.tut-gold-taken { animation-play-state: paused; }
+    .tut-seq-ring { position: absolute; z-index: 2; border-radius: 16px; border: 3px solid #ffd54f; box-shadow: 0 0 0 3px rgba(255,213,79,.35), 0 0 18px rgba(255,193,7,.85); opacity: 0; animation: tutSeqRing 1.8s ease-out var(--delay, 0ms) both; }
+    @keyframes tutSeqRing { 0% { opacity: 0; transform: scale(.9); } 4% { opacity: 1; transform: scale(1); } 14% { transform: scale(1.08); } 24% { opacity: 1; } 38%,100% { opacity: 0; transform: scale(1.02); } }
+    .tut-seq-arrow { position: absolute; z-index: 4; width: 86px; height: 44px; transform-origin: 0 22px; opacity: 0; animation: tutSeqArrow 1.85s linear var(--delay, 0ms) both; filter: drop-shadow(0 3px 3px rgba(40,10,0,.35)); }
+    @keyframes tutSeqArrow { 0% { opacity: 0; } 4% { opacity: 1; } 80% { opacity: 1; } 90%,100% { opacity: 0; } }
+    .tut-seq-ghost { position: absolute; border-radius: 12px; background: #fff7e8; border: 2px solid #f0c36b; box-shadow: 0 4px 0 #d9a45f, 0 6px 10px rgba(80,40,10,.22); display: flex; align-items: center; justify-content: center; opacity: 0; z-index: 3; animation: tutGhostFly 1.8s ease-out var(--delay, 0ms) both; }
+    @keyframes tutGhostFly {
+      0% { opacity: 0; transform: translate(0,0) rotate(0) scale(1); }
+      3% { opacity: 1; transform: translate(0,0) rotate(0) scale(1); }
+      6% { transform: translate(-4px,0) rotate(-4deg) scale(1.06); }
+      9% { transform: translate(4px,0) rotate(4deg) scale(1.06); }
+      12% { transform: translate(-4px,0) rotate(-4deg) scale(1.06); }
+      15% { transform: translate(4px,0) rotate(4deg) scale(1.06); }
+      18% { transform: translate(0,0) rotate(0) scale(1.16); box-shadow: 0 0 0 9px rgba(255,179,0,.42), 0 4px 0 #d9a45f; }
+      28% { opacity: 1; transform: translate(calc(var(--dx) * .35), calc(var(--dy) * .35 - 24px)) scale(1.14) rotate(8deg); }
+      46% { transform: translate(calc(var(--dx) * .75), calc(var(--dy) * .75 - 8px)) scale(1) rotate(-4deg); }
+      62% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.02) rotate(0); }
+      67% { transform: translate(var(--dx), var(--dy)) scale(.94); }
+      72%,100% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(.96); }
+    }
+    .tut-seq-slot { position: absolute; border-radius: 12px; border: 3px solid #ffd54f; box-shadow: 0 0 16px rgba(255,193,7,.85); opacity: 0; animation: tutSlotLand 1.8s ease-out var(--delay, 0ms) both; }
+    @keyframes tutSlotLand { 0%,58% { opacity: 0; transform: scale(.8); } 65% { opacity: 1; transform: scale(1.06); } 80% { opacity: 1; transform: scale(1); } 100% { opacity: .85; transform: scale(1); } }
+    .snake-card.tut-tapped { animation: tutTapReal 1.8s ease-out var(--delay, 0ms) both; z-index: 45; }
+    @keyframes tutTapReal {
+      0% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+      4% { transform: translate(-50%,-50%) scale(1); }
+      6% { transform: translate(-50%,-50%) translateX(-4px) rotate(-4deg) scale(1.05); }
+      9% { transform: translate(-50%,-50%) translateX(4px) rotate(4deg) scale(1.05); }
+      12% { transform: translate(-50%,-50%) translateX(-4px) rotate(-4deg) scale(1.05); }
+      15% { transform: translate(-50%,-50%) translateX(4px) rotate(4deg) scale(1.05); }
+      18% { transform: translate(-50%,-50%) scale(1.16); }
+      26% { opacity: 1; transform: translate(-50%,-50%) scale(1.08); }
+      28%,100% { opacity: 0; transform: translate(-50%,-50%) scale(.96); }
+    }
+    .snake-card.tut-gold-taken { animation: tutGoldCard 1.8s ease-out var(--delay, 0ms) both; z-index: 45; }
+    @keyframes tutGoldCard {
+      0%,5% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+      8% { transform: translate(-50%,-50%) translateX(-4px) rotate(-4deg) scale(1.06); }
+      11% { transform: translate(-50%,-50%) translateX(4px) rotate(4deg) scale(1.06); }
+      14% { transform: translate(-50%,-50%) scale(1.16); }
+      22%,100% { opacity: 0; transform: translate(-50%,-50%) scale(.7); }
+    }
+    .tut-gold-ring { position: absolute; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; border: 4px solid #ffd54f; box-shadow: 0 0 18px rgba(255,196,0,.85), inset 0 0 12px rgba(255,255,255,.75); opacity: 0; animation: tutGoldRing .7s ease-out var(--delay, 0ms) both; }
+    @keyframes tutGoldRing { 0% { opacity: 1; transform: scale(.25); } 70% { opacity: .9; } 100% { opacity: 0; transform: scale(2.1); } }
+    .tut-gold-spark { position: absolute; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #ffe066; box-shadow: 0 0 8px #ffb300; opacity: 0; animation: tutGoldSpark .72s ease-out var(--delay, 0ms) both; }
+    @keyframes tutGoldSpark { 0% { opacity: 1; transform: translate(0,0) scale(1); } 100% { opacity: 0; transform: translate(var(--sx), var(--sy)) scale(.2); } }
+    .tut-gold-float { position: absolute; font-weight: 900; color: #c47a00; font-size: 26px; text-shadow: 0 2px 0 #fff9d6, 0 0 14px rgba(255,196,0,.9); transform: translate(-50%,-50%); opacity: 0; animation: tutGoldFloat .95s ease-out var(--delay, 0ms) both; white-space: nowrap; }
+    @keyframes tutGoldFloat { 0% { opacity: 0; transform: translate(-50%,-50%) scale(.4); } 25% { opacity: 1; transform: translate(-50%,-150%) scale(1.2); } 70% { opacity: 1; transform: translate(-50%,-210%) scale(1); } 100% { opacity: 0; transform: translate(-50%,-280%) scale(.9); } }
+    .tut-gold-fly { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; opacity: 0; animation: tutGoldFly .5s cubic-bezier(.3,.7,.3,1) var(--delay, 0ms) both; }
+    .tut-gold-fly svg { width: 100%; height: 100%; display: block; }
+    @keyframes tutGoldFly { 0% { opacity: 1; transform: translate(0,0) scale(1.05); } 60% { opacity: 1; transform: translate(calc(var(--dx) * .55), calc(var(--dy) * .55 - 18px)) scale(1.25); } 100% { opacity: .25; transform: translate(var(--dx), var(--dy)) scale(.55); } }
+    .tut-zoom-order { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .tut-zoom-avatar { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff5d8, #ffd58a); border: 2px solid #f3b64b; display: flex; align-items: center; justify-content: center; font-size: 21px; }
+    .tut-zoom-req { display: flex; align-items: center; gap: 3px; background: #fff7e8; border: 2px solid #f0c36b; border-radius: 8px; padding: 2px 5px; font-size: 10px; font-weight: 900; color: #9a5b30; white-space: nowrap; }
+    .tut-zoom-req span { font-size: 16px; letter-spacing: -1px; }
+    .tut-zoom-x3 { position: absolute; right: 4px; top: 1px; font-size: 12px; font-weight: 900; color: #d32f2f; }
+    .tut-zoom-gold { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+    .tut-zoom-gold .ingot-svg { width: 54px; height: 54px; }
+    .tut-zoom-gold span { font-size: 13px; font-weight: 900; color: #c47a00; text-shadow: 0 1px 0 #fff9d6; animation: tutPackBeat 1s ease-in-out infinite; white-space: nowrap; }
+    .tut-zoom-gold-label { font-size: 9px; font-weight: 800; color: #9a5b30; }
 
     /* ===== Result ===== */
     .result { z-index: 1; overflow-y: auto; padding: 16px 14px 28px; background: linear-gradient(180deg, #fff8ec 0%, #ffeccf 100%); }
@@ -321,7 +386,7 @@
       <button id="homeTutorialBtn" class="home-tutorial">▶ 单独看玩法教学</button>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.3</div>
+    <div class="home-foot">玩法验证原型 v0.10.4</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -367,6 +432,7 @@
 
   <div id="tutorialOverlay" class="tutorial hidden" aria-hidden="true">
     <div id="tutSpotlight" class="tut-spotlight"></div>
+    <div id="tutFx" class="tut-fx"></div>
     <div id="tutArrow" class="tut-arrow">
       <div class="tut-arrow-in">
         <svg viewBox="0 0 86 44" aria-hidden="true">
@@ -389,7 +455,7 @@
       </div>
       <div class="tut-progress"><i id="tutProgress"></i></div>
       <div class="tut-foot">
-        <div class="tutorial-dots"><i class="on"></i><i></i><i></i></div>
+        <div class="tutorial-dots"><i class="on"></i><i></i><i></i><i></i><i></i></div>
         <div class="tut-btns">
           <button id="tutPrev" class="tut-btn small">◀ 上一步</button>
           <button id="tutReplay" class="tut-btn small">↻ 重看</button>
@@ -404,7 +470,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.3"></script>
+<script src="game-logic.js?v=0.10.4"></script>
 <script>
 (function () {
   'use strict';
@@ -429,13 +495,13 @@
   var tutorialActive = false;
   var DEV_MODE = /[?&]dev=1(?:&|$)/.test(window.location.search);
 
-  var GOLD_SVG = '<svg class="ingot-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ingotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6b0"/><stop offset=".45" stop-color="#ffd23f"/><stop offset="1" stop-color="#d98a00"/></linearGradient></defs><path d="M7 43c0-6 8-11 17-12 2-9 14-9 16 0 9 1 17 6 17 12 0 7-11 9-25 9s-25-2-25-9z" fill="url(#ingotGrad)" stroke="#b36b00" stroke-width="2.5" stroke-linejoin="round"/><ellipse cx="32" cy="29" rx="9" ry="4.6" fill="#fff0a0" stroke="#c47d00" stroke-width="2"/><path d="M13 43c8 4 30 4 38 0" fill="none" stroke="#fff9cf" stroke-width="2.4" stroke-linecap="round" opacity=".85"/></svg>';
+  var GOLD_SVG = '<svg class="ingot-svg" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="ingotGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffbd0"/><stop offset=".38" stop-color="#ffe066"/><stop offset=".72" stop-color="#ffb300"/><stop offset="1" stop-color="#c97800"/></linearGradient><linearGradient id="ingotTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffde0"/><stop offset="1" stop-color="#ffd23f"/></linearGradient></defs><path d="M5 36 C5 30 12 27 20 26 C22 19 26 15 32 15 C38 15 42 19 44 26 C52 27 59 30 59 36 C59 47 48 52 32 52 C16 52 5 47 5 36 Z" fill="url(#ingotGrad)" stroke="#a15c00" stroke-width="3" stroke-linejoin="round"/><path d="M12 39 C17 46 47 46 52 39" fill="none" stroke="#fff7c2" stroke-width="2.4" stroke-linecap="round" opacity=".75"/><path d="M20 27 C23 21 28 18 32 18 C36 18 41 21 44 27 C38 30 26 30 20 27 Z" fill="url(#ingotTop)" stroke="#b36b00" stroke-width="2" stroke-linejoin="round"/><path d="M25 23 C27 21 30 20 33 20" fill="none" stroke="#fffef2" stroke-width="2" stroke-linecap="round" opacity=".9"/><path d="M12 38 C12 42 16 44 21 45" fill="none" stroke="#fff3b0" stroke-width="2" stroke-linecap="round" opacity=".65"/><circle cx="14" cy="33" r="2" fill="#fff9cf" opacity=".85"/></svg>';
   function itemIconHtml(id) { return id === 'gold' ? GOLD_SVG : G.getItem(id).icon; }
 
   var BEST_KEY = 'nianhuo_prototype_best_v9';
   var CLEAR_KEY = 'nianhuo_prototype_clear_v9';
   var ENDLESS_KEY = 'nianhuo_prototype_endless_v9';
-  var TUTORIAL_KEY = 'nianhuo_prototype_tutorial_v102';
+  var TUTORIAL_KEY = 'nianhuo_prototype_tutorial_v104';
 
   function storageGet(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -633,17 +699,27 @@
   }
 
   var tutorialTimers = [];
+  var TUT_ARROW_SVG = '<svg viewBox="0 0 86 44" aria-hidden="true"><path d="M4 22 H56" stroke="#fff7d6" stroke-width="14" stroke-linecap="round"/><path d="M4 22 H56" stroke="#e53935" stroke-width="7" stroke-linecap="round"/><path d="M50 4 L80 22 L50 40 Z" fill="#e53935" stroke="#fff7d6" stroke-width="6" stroke-linejoin="round"/><path d="M53 9 L73 22 L53 35 Z" fill="#e53935"/></svg>';
   var TUTORIAL_STEPS = [
-    { title: '点年货，收进托盘', desc: '点轨道上的年货卡，它会飞进下方的 5 格托盘。', dur: 2200 },
-    { title: '凑 3 个相同，点「打包」', desc: '三个一样就能交差、让年货变少；不是亲戚要的也能「消除」。', dur: 2400 },
-    { title: '别让年货堆成山', desc: '年货堆到最下面会失败；多凑三连清掉年货才安全。', dur: 2200 }
+    { title: '先看亲戚要什么', desc: '顶部是当前亲戚的要求：凑齐 3 个相同年货，才能满足这一项。', dur: 2600 },
+    { title: '依次点 3 颗相同年货', desc: '箭头会依次指向 3 颗一样的年货：点一下，卡片就飞进下方托盘。', dur: 6400 },
+    { title: '凑满 3 个，点「打包」', desc: '托盘里三个相同后，「打包」按钮变绿；点它交出礼盒、让年货变少。', dur: 3000 },
+    { title: '点金元宝，+15 体面值', desc: '金元宝不占托盘，点中直接加 15 体面值，还会让年货缩短一格。', dur: 3300 },
+    { title: '别让年货堆成山', desc: '年货堆到最下面会失败；多凑三连清掉年货才安全。', dur: 2600 }
   ];
   function clearTutorialTimers() {
     for (var i = 0; i < tutorialTimers.length; i++) clearTimeout(tutorialTimers[i]);
     tutorialTimers = [];
   }
   function padRect(r, p) {
-    return { left: r.left - p, top: r.top - p, width: r.width + p * 2, height: r.height + p * 2 };
+    return { left: r.left - p, top: r.top - p, right: r.right + p, bottom: r.bottom + p, width: r.width + p * 2, height: r.height + p * 2 };
+  }
+  function unionRect(a, b) {
+    var l = Math.min(a.left, b.left);
+    var t = Math.min(a.top, b.top);
+    var r = Math.max(a.right, b.right);
+    var bo = Math.max(a.bottom, b.bottom);
+    return { left: l, top: t, right: r, bottom: bo, width: r - l, height: bo - t };
   }
   function runTutorial(done, mode) {
     if (!session) { if (done) done(); return; }
@@ -652,6 +728,7 @@
     var overlay = $('tutorialOverlay');
     var spotlight = $('tutSpotlight');
     var arrow = $('tutArrow');
+    var fxEl = $('tutFx');
     var coach = $('tutCoach');
     var zoomEl = $('tutZoom');
     var descEl = $('tutDesc');
@@ -668,6 +745,7 @@
     var skipLabel = mode === 'standalone' ? '返回首页' : (mode === 'replay' ? '继续游戏' : '跳过');
     var snapSnake = session.snake.slice();
     var snapTray = session.tray.slice();
+    var rel = session.currentRelative;
     var needId = null;
     for (var ri = 0; ri < session.currentReqs.length; ri++) {
       if (!session.currentReqs[ri].done) { needId = session.currentReqs[ri].itemId; break; }
@@ -686,6 +764,24 @@
       session.snake = snapSnake.slice();
       session.tray = snapTray.slice();
     }
+    function clearStageFx() {
+      if (fxEl) fxEl.innerHTML = '';
+      var els = document.querySelectorAll('.snake-card.tut-tapped, .snake-card.tut-gold-taken');
+      for (var q = 0; q < els.length; q++) {
+        els[q].classList.remove('tut-tapped', 'tut-gold-taken');
+        els[q].style.removeProperty('--delay');
+      }
+      var appEl = document.querySelector('.app');
+      if (appEl) appEl.classList.remove('tut-paused');
+    }
+    function buildTutorialSnake(goldIndex) {
+      var normal = G.DATA.items.filter(function (it) { return !it.special && it.id !== needId; });
+      var ids = [];
+      for (var i = 0; i < 8; i++) ids.push(normal[i % normal.length].id);
+      if (goldIndex != null) ids[goldIndex] = 'gold';
+      else { ids[1] = needId; ids[3] = needId; ids[5] = needId; }
+      return ids.map(function (id, k) { return { uid: 910000 + k, itemId: id }; });
+    }
     function placeSpotlight(r) {
       var ar = document.querySelector('.app').getBoundingClientRect();
       spotlight.style.left = (r.left - ar.left) + 'px';
@@ -693,11 +789,11 @@
       spotlight.style.width = r.width + 'px';
       spotlight.style.height = r.height + 'px';
     }
-    function placeArrowAndCoach(rects) {
+    function placeArrowAndCoach(rects, forceTop) {
       var ar = document.querySelector('.app').getBoundingClientRect();
       var tr = rects.arrowTarget;
       var ty = tr.top + tr.height / 2 - ar.top;
-      var useBottom = ty < ar.height * 0.52;
+      var useBottom = !forceTop && ty < ar.height * 0.52;
       coach.classList.toggle('coach-bottom', useBottom);
       coach.classList.toggle('coach-top', !useBottom);
       var cr = coach.getBoundingClientRect();
@@ -718,31 +814,63 @@
       arrow.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
     }
     function zoomHtml(i) {
-      if (i === 0) return '<div class="tut-zoom-card">' + item.icon + '</div><i class="tut-tap-hand">👆</i>';
-      if (i === 1) return '<div class="tut-zoom-pack"><div class="tut-zoom-candies">' + item.icon + item.icon + item.icon + '</div><div class="tut-zoom-packbtn">打包</div></div><i class="tut-tap-hand">👆</i>';
+      if (i === 0) return '<div class="tut-zoom-order"><div class="tut-zoom-avatar">' + (rel ? rel.icon : '👩') + '</div><div class="tut-zoom-req"><b>' + (rel ? rel.name : '亲戚') + '要</b><span>' + item.icon + item.icon + item.icon + '</span></div></div>';
+      if (i === 1) return '<div class="tut-zoom-card">' + item.icon + '<span class="tut-zoom-x3">×3</span></div><i class="tut-tap-hand">👆</i>';
+      if (i === 2) return '<div class="tut-zoom-pack"><div class="tut-zoom-candies">' + item.icon + item.icon + item.icon + '</div><div class="tut-zoom-packbtn">打包</div></div><i class="tut-tap-hand">👆</i>';
+      if (i === 3) return '<div class="tut-zoom-gold">' + GOLD_SVG + '<span>+15 体面值</span></div>';
       return '<div class="tut-zoom-danger"><div class="tut-zoom-warn">⚠️ 年货快堆不下了！</div><div class="tut-zoom-grid">🍬🧧🥜🚗<br>🍫🏮🥛🦀</div></div>';
     }
     function stageStep(i) {
+      clearStageFx();
       restoreState();
       if (i === 0) {
+        session.snake = buildTutorialSnake(null);
+        session.tray = [];
         renderGame();
-        var targetUid = null;
-        for (var k = 0; k < session.snake.length; k++) {
-          if (session.snake[k].itemId === needId) { targetUid = session.snake[k].uid; break; }
-        }
-        if (targetUid == null && session.snake.length) targetUid = session.snake[0].uid;
-        var el = snakeDom[targetUid];
-        var r = el ? el.getBoundingClientRect() : $('snakeScene').getBoundingClientRect();
-        return { spot: padRect(r, 7), arrowTarget: r };
+        var bubble = document.querySelector('.current-bubble') || document.querySelector('.current-row');
+        var reqRow = document.querySelector('.req-row') || bubble;
+        var br = bubble.getBoundingClientRect();
+        var rr = reqRow.getBoundingClientRect();
+        return { spot: padRect(br, 4), arrowTarget: rr };
       }
       if (i === 1) {
-        session.snake = snapSnake.slice();
+        session.snake = buildTutorialSnake(null);
+        session.tray = [];
+        renderGame();
+        var rowRects = [];
+        for (var c = 0; c < session.snake.length && c < G.DATA.rules.pathCols; c++) {
+          var cel = snakeDom[session.snake[c].uid];
+          if (cel) rowRects.push(cel.getBoundingClientRect());
+        }
+        var union = rowRects[0];
+        for (var u = 1; u < rowRects.length; u++) union = unionRect(union, rowRects[u]);
+        var targets = [];
+        var cardEls = [];
+        for (var ti = 1; ti <= 5; ti += 2) {
+          var tel = snakeDom[session.snake[ti].uid];
+          if (tel) { targets.push(tel.getBoundingClientRect()); cardEls.push(tel); }
+        }
+        var slotEls = document.querySelectorAll('#traySlots .tray-slot');
+        var slots = [];
+        for (var si = 0; si < 3 && si < slotEls.length; si++) slots.push(slotEls[si].getBoundingClientRect());
+        return { spot: padRect(union, 6), arrowTarget: targets[0] || union, seq: { targets: targets, slots: slots, cardEls: cardEls, icon: item.icon } };
+      }
+      if (i === 2) {
+        session.snake = buildTutorialSnake(null);
         session.tray = [needId, needId, needId];
         renderGame();
         var zone = document.querySelector('.tray-zone') || $('trayBox');
         var zr = zone.getBoundingClientRect();
         var pr = $('packBtn').getBoundingClientRect();
         return { spot: padRect(zr, 5), arrowTarget: pr };
+      }
+      if (i === 3) {
+        session.snake = buildTutorialSnake(3);
+        session.tray = [];
+        renderGame();
+        var goldEl = snakeDom[session.snake[3].uid];
+        var gr = goldEl.getBoundingClientRect();
+        return { spot: padRect(gr, 7), arrowTarget: gr, gold: { rect: gr, el: goldEl, coin: $('coinPill').getBoundingClientRect() } };
       }
       session.tray = [];
       session.snake = [];
@@ -757,14 +885,64 @@
       var cardSize = snakeLayout ? snakeLayout.card : 44;
       if (bottomPath) {
         var rowTop = sceneRect.top + bottomPath.y - cardSize / 2 - 5;
-        var rr = { left: sceneRect.left + 6, top: rowTop, width: sceneRect.width - 12, height: cardSize + 10 };
-        return { spot: rr, arrowTarget: rr };
+        var bottomRr = { left: sceneRect.left + 6, top: rowTop, right: sceneRect.right - 6, bottom: rowTop + cardSize + 10, width: sceneRect.width - 12, height: cardSize + 10 };
+        return { spot: bottomRr, arrowTarget: bottomRr };
       }
       return { spot: sceneRect, arrowTarget: sceneRect };
+    }
+    function buildSeqFx(seq) {
+      var ar = document.querySelector('.app').getBoundingClientRect();
+      var html = '';
+      for (var k = 0; k < seq.targets.length; k++) {
+        var tr = seq.targets[k];
+        var sr = seq.slots[k] || seq.slots[seq.slots.length - 1];
+        if (!sr) continue;
+        var delay = k * 1800;
+        html += '<div class="tut-seq-ring" style="left:' + (tr.left - ar.left - 5) + 'px;top:' + (tr.top - ar.top - 5) + 'px;width:' + (tr.width + 10) + 'px;height:' + (tr.height + 10) + 'px;--delay:' + delay + 'ms"></div>';
+        var ax = tr.left + tr.width / 2 - ar.left;
+        var tailY = (tr.bottom - ar.top) + 72;
+        html += '<div class="tut-seq-arrow" style="left:' + ax + 'px;top:' + (tailY - 22) + 'px;transform:rotate(-90deg);--delay:' + delay + 'ms"><div class="tut-arrow-in">' + TUT_ARROW_SVG + '</div></div>';
+        html += '<div class="tut-seq-slot" style="left:' + (sr.left - ar.left - 3) + 'px;top:' + (sr.top - ar.top - 3) + 'px;width:' + (sr.width + 6) + 'px;height:' + (sr.height + 6) + 'px;--delay:' + delay + 'ms"></div>';
+        var gx = tr.left - ar.left;
+        var gy = tr.top - ar.top;
+        var ddx = (sr.left + sr.width / 2) - (tr.left + tr.width / 2);
+        var ddy = (sr.top + sr.height / 2) - (tr.top + tr.height / 2);
+        html += '<div class="tut-seq-ghost" style="left:' + gx + 'px;top:' + gy + 'px;width:' + tr.width + 'px;height:' + tr.height + 'px;font-size:' + Math.round(tr.width * 0.6) + 'px;--dx:' + ddx + 'px;--dy:' + ddy + 'px;--delay:' + delay + 'ms">' + seq.icon + '</div>';
+      }
+      fxEl.innerHTML = html;
+      for (var j = 0; j < seq.cardEls.length; j++) {
+        seq.cardEls[j].style.setProperty('--delay', (j * 1800) + 'ms');
+        seq.cardEls[j].classList.add('tut-tapped');
+      }
+    }
+    function buildGoldFx(gold) {
+      var ar = document.querySelector('.app').getBoundingClientRect();
+      var r = gold.rect;
+      var cx = r.left + r.width / 2 - ar.left;
+      var cy = r.top + r.height / 2 - ar.top;
+      var coinX = gold.coin.left + gold.coin.width / 2 - ar.left;
+      var coinY = gold.coin.top + gold.coin.height / 2 - ar.top;
+      var cardDelay = 500;
+      var burstDelay = 820;
+      var flyDelay = 1080;
+      var html = '';
+      html += '<div class="tut-gold-ring" style="left:' + cx + 'px;top:' + cy + 'px;--delay:' + burstDelay + 'ms"></div>';
+      for (var i = 0; i < 10; i++) {
+        var ang = Math.PI * 2 * i / 10;
+        var dist = 38 + (i % 3) * 8;
+        html += '<div class="tut-gold-spark" style="left:' + cx + 'px;top:' + cy + 'px;--sx:' + (Math.cos(ang) * dist) + 'px;--sy:' + (Math.sin(ang) * dist) + 'px;--delay:' + (burstDelay + 20) + 'ms;background:' + (i % 2 ? '#fff2a8' : '#ffc107') + '"></div>';
+      }
+      html += '<div class="tut-gold-float" style="left:' + cx + 'px;top:' + cy + 'px;--delay:' + burstDelay + 'ms">+15</div>';
+      html += '<div class="tut-gold-fly" style="left:' + cx + 'px;top:' + cy + 'px;--dx:' + (coinX - cx) + 'px;--dy:' + (coinY - cy) + 'px;--delay:' + flyDelay + 'ms">' + GOLD_SVG + '</div>';
+      fxEl.innerHTML = html;
+      gold.el.style.setProperty('--delay', cardDelay + 'ms');
+      gold.el.classList.add('tut-gold-taken');
     }
     function updatePauseUI() {
       pauseBtn.textContent = paused ? '▶ 播放' : '⏸ 暂停';
       overlay.classList.toggle('paused', paused);
+      var appEl = document.querySelector('.app');
+      if (appEl) appEl.classList.toggle('tut-paused', paused && tutorialActive);
     }
     function scheduleAuto(ms) {
       clearTimeout(autoTimer);
@@ -787,7 +965,10 @@
       skipBtn.textContent = skipLabel;
       var rects = stageStep(i);
       placeSpotlight(rects.spot);
-      placeArrowAndCoach(rects);
+      placeArrowAndCoach(rects, i === 1);
+      arrow.style.opacity = i === 1 ? '0' : '1';
+      if (rects.seq) buildSeqFx(rects.seq);
+      if (rects.gold) buildGoldFx(rects.gold);
       var dur = TUTORIAL_STEPS[i].dur;
       remaining = dur;
       progressEl.style.animation = 'none';
@@ -821,6 +1002,7 @@
       clearTimeout(autoTimer);
       tutorialActive = false;
       paused = false;
+      clearStageFx();
       overlay.classList.add('hidden');
       overlay.classList.remove('paused');
       restoreState();
