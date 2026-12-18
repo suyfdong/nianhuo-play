@@ -12,7 +12,7 @@
       name: '年货礼盒大作战',
       slogan: '给亲戚装年货礼盒',
       reportTitle: '今年过年战报',
-      version: '0.10.11'
+      version: '0.11.0'
     },
     rules: {
       pathCapacity: 72,
@@ -20,7 +20,7 @@
       traySize: 5,
       pathCols: 8,
       pathRows: 9,
-      rescueCutRows: 2,
+      rescueCutRatio: 0.5,
       spawnIntervalStart: 0.9,
       spawnIntervalMin: 0.58,
       spawnAccelPerRelative: 0.05,
@@ -560,8 +560,7 @@
     if (this.endReason !== 'snake') return false;
     if (this.adUsed.rescue) return false;
     this.adUsed.rescue = true;
-    var cutRows = this.rules.rescueCutRows || 2;
-    var cut = Math.min(cutRows * this.rules.pathCols, this.snake.length);
+    var cut = Math.floor(this.snake.length * (this.rules.rescueCutRatio != null ? this.rules.rescueCutRatio : 0.5));
     if (cut > 0) this.snake.splice(this.snake.length - cut, cut);
     this.tray = [];
     this.phase = 'playing';
@@ -619,6 +618,8 @@
       totalRelatives: this.endless ? 0 : this.relatives.length,
       maxCombo: this.maxCombo,
       snakeRemaining: Math.max(0, this.capacity - this.snake.length),
+      capacity: this.capacity,
+      snakeLength: this.snake.length,
       stats: this.stats,
       mockPercent: mockPercent(this.coins),
       moments: moments.slice(0, 3)

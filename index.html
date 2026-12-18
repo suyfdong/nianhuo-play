@@ -169,6 +169,7 @@
     .slot-x:active { transform: scale(.85); }
     .tray-box.full { border-color: #ffb300; box-shadow: 0 0 0 3px rgba(255,179,0,.28), 0 5px 0 #4e2e17; }
     .tray-box.full .slot-x { background: #d32f2f; }
+    .tray-box.full .tray-label { background: #ffe0e0; border-color: #e57373; color: #c62828; }
     .tray-box.shake { animation: boxShake .35s; }
     @keyframes boxShake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-5px) rotate(-1deg); } 75% { transform: translateX(5px) rotate(1deg); } }
     .tray-label { position: absolute; top: -12px; left: 10px; background: #fffaf1; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 1px 8px; font-size: 9px; font-weight: 800; color: #8a4b12; box-shadow: 0 2px 0 #e3c49a; }
@@ -188,6 +189,8 @@
     /* ===== FX ===== */
     .float-text { position: fixed; z-index: 200; font-weight: 900; font-size: 19px; pointer-events: none; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 0 #fff, 0 0 8px rgba(255,255,255,.9); }
     @keyframes floatUp { 0% { opacity: 0; transform: translate(-50%, 0) scale(.7); } 20% { opacity: 1; transform: translate(-50%, -14px) scale(1.12); } 100% { opacity: 0; transform: translate(-50%, -54px) scale(.95); } }
+    .screen-flash { position: fixed; inset: 0; z-index: 170; pointer-events: none; background: radial-gradient(circle at 50% 45%, rgba(255,235,140,.55) 0%, rgba(255,235,140,0) 62%); animation: flashFade .45s ease-out forwards; }
+    @keyframes flashFade { from { opacity: 1; } to { opacity: 0; } }
     .fly-item { position: fixed; z-index: 190; font-size: 42px; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(80,30,10,.35)); will-change: transform; }
     .fly-coin { position: fixed; z-index: 195; font-size: 20px; pointer-events: none; will-change: transform; }
     .ingot-svg { width: 1em; height: 1em; display: inline-block; vertical-align: -.12em; filter: drop-shadow(0 2px 1px rgba(120,70,0,.28)); }
@@ -226,6 +229,13 @@
     .tut-coach.compact .tut-desc { font-size: 11.5px; line-height: 1.4; }
     .tut-coach.compact .tut-progress { margin-top: 6px; }
     .tut-coach.compact .tut-foot { margin-top: 5px; }
+    .tutorial.guide-mode { pointer-events: none; }
+    .tutorial.guide-mode .tut-coach { pointer-events: none; }
+    .tutorial.guide-mode .tut-close { pointer-events: auto; }
+    .tutorial.guide-mode .tut-progress,
+    .tutorial.guide-mode .tutorial-dots,
+    .tutorial.guide-mode .tut-btns,
+    .tutorial.guide-mode .tut-zoom { display: none; }
     .tut-head { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; padding-right: 54px; }
     .tut-close { position: absolute; top: 8px; right: 10px; font-size: 11px; font-weight: 800; color: #9a5b30; background: #fff3da; border: 1.5px solid #e8c28f; border-radius: 999px; padding: 3px 9px; z-index: 2; }
     .tutorial.paused .tut-zoom-card,
@@ -348,6 +358,7 @@
     .stat-card .s-label { font-size: 10px; color: var(--muted); }
     .result-chips { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
     .result-chips .chip { background: #fffdf8; border: 1.5px solid #ead8c2; border-radius: 999px; padding: 3px 10px; font-size: 12px; font-weight: 800; color: #8a4b12; box-shadow: 0 2px 0 #f0dfc8; }
+    .result-hint { margin: 8px auto 0; max-width: 330px; background: #fff6e8; border: 1.5px dashed #e8c28f; border-radius: 12px; padding: 7px 10px; font-size: 11px; line-height: 1.55; color: #8a5a3c; font-weight: 700; text-align: left; }
     .result-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .action-btn { padding: 12px 8px; border-radius: 12px; font-size: 14px; font-weight: 800; background: #fff; color: var(--deep-red); border: 1.5px solid #e3c5a0; box-shadow: 0 3px 0 #e3c5a0; }
     .action-btn.primary { background: linear-gradient(180deg, #ff5a45, var(--red)); color: #fff; border-color: var(--red); box-shadow: 0 3px 0 #8e1b1b; }
@@ -406,7 +417,7 @@
       <button id="homeTutorialBtn" class="home-tutorial">▶ 单独看玩法教学</button>
       <button id="resetBtn" class="home-reset hidden">重置进度（开发）</button>
     </div>
-    <div class="home-foot">玩法验证原型 v0.10.11</div>
+    <div class="home-foot">玩法验证原型 v0.11.0</div>
   </section>
 
   <section id="gameScreen" class="screen game hidden">
@@ -507,7 +518,7 @@
   <div id="toast" class="toast hidden"></div>
 </div>
 
-<script src="game-logic.js?v=0.10.11"></script>
+<script src="game-logic.js?v=0.11.0"></script>
 <script>
 (function () {
   'use strict';
@@ -530,6 +541,12 @@
   var dangerTimer = null;
   var dangerActive = false;
   var tutorialActive = false;
+  var guideActive = false;
+  var guideAllowUid = null;
+  var guideAllowPack = false;
+  var guideTimers = [];
+  var guideOnCardCallback = null;
+  var guideOnPackCallback = null;
   var DEV_MODE = /[?&]dev=1(?:&|$)/.test(window.location.search);
   var MODE_ENDLESS = /[?&]mode=endless(?:&|$)/.test(window.location.search);
   var SHARE_URL = 'https://suyfdong.github.io/nianhuo-play/';
@@ -541,6 +558,7 @@
   var CLEAR_KEY = 'nianhuo_prototype_clear_v9';
   var ENDLESS_KEY = 'nianhuo_prototype_endless_v9';
   var TUTORIAL_KEY = 'nianhuo_prototype_tutorial_v104';
+  var GUIDE_KEY = 'nianhuo_prototype_guide_v1';
 
   function storageGet(key, fallback) {
     try { var v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
@@ -557,6 +575,8 @@
   function setBest(level, score) { if (score > getBest(level)) storageSet(bestKey(level), score); }
   function hasSeenTutorial() { return storageGet(TUTORIAL_KEY, '0') === '1'; }
   function markTutorialSeen() { storageSet(TUTORIAL_KEY, '1'); }
+  function hasSeenGuide() { return storageGet(GUIDE_KEY, '0') === '1'; }
+  function markGuideSeen() { storageSet(GUIDE_KEY, '1'); }
   function getEndlessBest() {
     try {
       var d = JSON.parse(storageGet(ENDLESS_KEY, 'null'));
@@ -631,9 +651,26 @@
       o.start(t0); o.stop(t0 + dur + 0.02);
     } catch (e) {}
   }
-  function sfxTap() { beep(620, 0.06, 'triangle', 0.09); }
-  function sfxPack() { beep(700, 0.07, 'sine', 0.11); beep(1000, 0.09, 'sine', 0.11, 0.06); beep(1300, 0.14, 'sine', 0.1, 0.14); }
-  function sfxExtra() { beep(480, 0.07, 'triangle', 0.08); beep(620, 0.08, 'triangle', 0.08, 0.06); }
+  function haptic(pattern) {
+    if (!soundOn) return;
+    try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
+  }
+  function sfxTap() {
+    var p = 1 + (Math.random() * 0.08 - 0.04);
+    beep(620 * p, 0.05, 'triangle', 0.09);
+    beep(930 * p, 0.035, 'sine', 0.04, 0.018);
+  }
+  function sfxPack() {
+    beep(520, 0.06, 'triangle', 0.08);
+    beep(700, 0.07, 'sine', 0.11, 0.02);
+    beep(1000, 0.09, 'sine', 0.11, 0.08);
+    beep(1300, 0.16, 'sine', 0.1, 0.17);
+  }
+  function sfxExtra() {
+    beep(480, 0.07, 'triangle', 0.08);
+    beep(620, 0.08, 'triangle', 0.08, 0.06);
+    beep(780, 0.12, 'sine', 0.06, 0.12);
+  }
   function sfxFail() {
     slide(150, 42, 0.4, 'sine', 0.24, 0, 600);
     slide(233, 220, 0.18, 'sawtooth', 0.12, 0.06, 900);
@@ -652,6 +689,7 @@
     beep(1046.5, 0.07, 'sine', 0.11);
     beep(1318.5, 0.08, 'sine', 0.11, 0.06);
     beep(1568, 0.15, 'sine', 0.1, 0.13);
+    beep(2093, 0.12, 'sine', 0.05, 0.22);
   }
   function sfxDangerAlert() {
     slide(520, 880, 0.16, 'square', 0.07, 0, 1800);
@@ -671,7 +709,8 @@
   function stopDangerAudio() { if (dangerTimer) { clearInterval(dangerTimer); dangerTimer = null; } }
   function clearIntroTimer() { if (introTimer) { clearTimeout(introTimer); introTimer = null; } }
 
-  var BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46];
+  var BGM_NOTES = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 880.00, 987.77, 880.00, 783.99, 659.25];
+  var BGM_BASS = [130.81, 146.83, 164.81, 196.00];
   function startBgm() {
     stopBgm();
     if (!soundOn) return;
@@ -680,7 +719,8 @@
     bgmIndex = 0;
     bgmTimer = setInterval(function () {
       if (!soundOn || !audioCtx) return;
-      var n = BGM_NOTES[bgmIndex % BGM_NOTES.length];
+      var idx = bgmIndex;
+      var n = BGM_NOTES[idx % BGM_NOTES.length];
       bgmIndex++;
       try {
         var t0 = audioCtx.currentTime;
@@ -688,12 +728,23 @@
         var g = audioCtx.createGain();
         o.type = 'triangle';
         o.frequency.setValueAtTime(n, t0);
-        g.gain.setValueAtTime(0.05, t0);
+        g.gain.setValueAtTime(0.045, t0);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
         o.connect(g); g.connect(audioCtx.destination);
         o.start(t0); o.stop(t0 + 0.22);
+        if (idx % 2 === 0) {
+          var b = BGM_BASS[Math.floor(idx / 4) % BGM_BASS.length];
+          var bo = audioCtx.createOscillator();
+          var bg = audioCtx.createGain();
+          bo.type = 'sine';
+          bo.frequency.setValueAtTime(b, t0);
+          bg.gain.setValueAtTime(0.035, t0);
+          bg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.38);
+          bo.connect(bg); bg.connect(audioCtx.destination);
+          bo.start(t0); bo.stop(t0 + 0.38);
+        }
       } catch (e) {}
-    }, 260);
+    }, 250);
   }
   function stopBgm() { if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; } }
 
@@ -1078,13 +1129,179 @@
     setStep(0);
   }
 
+  function clearGuideTimers() {
+    for (var gi = 0; gi < guideTimers.length; gi++) clearTimeout(guideTimers[gi]);
+    guideTimers = [];
+  }
+  function cancelHandsOnGuide() {
+    clearGuideTimers();
+    guideActive = false;
+    guideAllowUid = null;
+    guideAllowPack = false;
+    guideOnCardCallback = null;
+    guideOnPackCallback = null;
+    var ov = $('tutorialOverlay');
+    if (ov) ov.classList.add('hidden');
+    if (ov) ov.classList.remove('guide-mode', 'paused');
+    var ar = $('tutArrow');
+    if (ar) ar.style.opacity = '1';
+    var co = $('tutCoach');
+    if (co) co.classList.remove('compact', 'coach-top', 'coach-bottom');
+  }
+  function runHandsOnGuide(done) {
+    if (!session) { if (done) done(); return; }
+    guideActive = true;
+    guideAllowUid = null;
+    guideAllowPack = false;
+    clearGuideTimers();
+    var overlay = $('tutorialOverlay');
+    var spotlight = $('tutSpotlight');
+    var arrow = $('tutArrow');
+    var fxEl = $('tutFx');
+    var coach = $('tutCoach');
+    var titleEl = $('tutTitle');
+    var descEl = $('tutDesc');
+    var stepEl = $('tutStep');
+    var skipBtn = $('tutorialSkip');
+    var rel = session.currentRelative;
+    var needId = 'candy';
+    for (var ri = 0; ri < session.currentReqs.length; ri++) {
+      if (!session.currentReqs[ri].done) { needId = session.currentReqs[ri].itemId; break; }
+    }
+    var item = G.getItem(needId);
+    var finished = false;
+    function setTarget(spotRect, arrowRect, title, desc, forceTop) {
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      var ar = document.querySelector('.app').getBoundingClientRect();
+      spotlight.style.left = (spotRect.left - ar.left) + 'px';
+      spotlight.style.top = (spotRect.top - ar.top) + 'px';
+      spotlight.style.width = spotRect.width + 'px';
+      spotlight.style.height = spotRect.height + 'px';
+      arrow.style.opacity = '1';
+      var ty = arrowRect.top + arrowRect.height / 2 - ar.top;
+      var useBottom = !forceTop && ty < ar.height * 0.52;
+      coach.classList.toggle('coach-bottom', useBottom);
+      coach.classList.toggle('coach-top', !useBottom);
+      var cr = coach.getBoundingClientRect();
+      var acx = cr.left + cr.width / 2 - ar.left;
+      var acy = cr.top + cr.height / 2 - ar.top;
+      var tcx = arrowRect.left + arrowRect.width / 2 - ar.left;
+      var tcy = arrowRect.top + arrowRect.height / 2 - ar.top;
+      var dx = tcx - acx;
+      var dy = tcy - acy;
+      var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+      var back = Math.min(112, Math.max(60, dist * 0.42));
+      arrow.style.left = (tcx - dx / dist * back) + 'px';
+      arrow.style.top = (tcy - dy / dist * back - 22) + 'px';
+      arrow.style.transform = 'rotate(' + (Math.atan2(dy, dx) * 180 / Math.PI) + 'deg)';
+    }
+    function findCandy() {
+      if (!session) return null;
+      for (var i = 0; i < session.snake.length; i++) {
+        if (session.snake[i].itemId === needId) {
+          var el = snakeDom[session.snake[i].uid];
+          if (el) return { uid: session.snake[i].uid, el: el };
+        }
+      }
+      return null;
+    }
+    function pointOrder() {
+      if (finished || !session) return;
+      guideAllowUid = null;
+      guideAllowPack = false;
+      var bubble = document.querySelector('.current-bubble') || document.querySelector('.current-row');
+      var reqRow = document.querySelector('.req-row') || bubble;
+      if (!bubble) { pointCandy(); return; }
+      var br = bubble.getBoundingClientRect();
+      var rr = reqRow.getBoundingClientRect();
+      setTarget(padRect(br, 4), rr, '先看亲戚要什么',
+        (rel ? rel.name + '要 ' : '亲戚要 ') + item.icon + item.icon + item.icon + '，点下面高亮的糖果卡收进托盘。', false);
+      guideTimers.push(setTimeout(function () { if (!finished) pointCandy(); }, 2200));
+    }
+    function pointCandy() {
+      if (finished || !session) return;
+      if (session.tray.length >= 3 || session.pickableTriple()) { pointPack(); return; }
+      var target = findCandy();
+      if (!target) { finish(false); return; }
+      guideAllowUid = target.uid;
+      guideAllowPack = false;
+      var r = target.el.getBoundingClientRect();
+      setTarget(padRect(r, 7), r, '点年货，收进托盘',
+        '点一下高亮的 ' + item.icon + '，它会飞进下方托盘（已收 ' + session.tray.length + '/3）。', true);
+    }
+    function pointPack() {
+      if (finished || !session) return;
+      guideAllowUid = null;
+      guideAllowPack = true;
+      var zone = document.querySelector('.tray-zone') || $('trayBox');
+      var zr = zone.getBoundingClientRect();
+      var pr = $('packBtn').getBoundingClientRect();
+      setTarget(padRect(zr, 5), pr, '凑齐了！点「打包」',
+        '托盘里已经有 3 个相同年货，点绿色「打包」交给' + (rel ? rel.name : '亲戚') + '。', true);
+    }
+    function onCard() {
+      if (!guideActive) return;
+      guideAllowUid = null;
+      guideTimers.push(setTimeout(function () {
+        if (finished || !session) return;
+        if (session.tray.length >= 3 || session.pickableTriple()) pointPack();
+        else pointCandy();
+      }, 280));
+    }
+    function onPack() {
+      if (!guideActive || !guideAllowPack) return;
+      guideAllowPack = false;
+      guideAllowUid = null;
+      guideTimers.push(setTimeout(function () {
+        if (finished) return;
+        titleEl.textContent = '干得漂亮！';
+        descEl.textContent = '礼盒已经交给亲戚了，年货也变少了。接下来继续给更多亲戚装年货吧！';
+        arrow.style.opacity = '0';
+        guideTimers.push(setTimeout(function () { finish(true); }, 1200));
+      }, 480));
+    }
+    function finish(completed) {
+      if (finished) return;
+      finished = true;
+      clearGuideTimers();
+      guideActive = false;
+      guideAllowUid = null;
+      guideAllowPack = false;
+      guideOnCardCallback = null;
+      guideOnPackCallback = null;
+      overlay.classList.add('hidden');
+      overlay.classList.remove('guide-mode', 'paused');
+      arrow.style.opacity = '1';
+      coach.classList.remove('compact', 'coach-top', 'coach-bottom');
+      skipBtn.onclick = null;
+      markGuideSeen();
+      if (completed) showToast('引导完成！继续给亲戚装年货吧');
+      if (done) done();
+    }
+    guideOnCardCallback = onCard;
+    guideOnPackCallback = onPack;
+    skipBtn.onclick = function () { finish(false); };
+    fxEl.innerHTML = '';
+    $('tutZoom').innerHTML = '';
+    overlay.classList.remove('hidden', 'paused');
+    overlay.classList.add('guide-mode');
+    coach.classList.add('compact');
+    coach.classList.remove('coach-top', 'coach-bottom');
+    skipBtn.textContent = '跳过引导';
+    stepEl.textContent = '引导';
+    pointOrder();
+  }
+
   function launchSession(opts) {
     initAudio();
+    cancelHandsOnGuide();
     clearIntroTimer();
     stopTimer();
     stopBgm();
     stopDangerAudio();
     dangerActive = false;
+    var wantsGuide = !!opts.guide;
     var wantsTutorial = !!opts.tutorial;
     var tutorialMode = opts.tutorialMode || 'first';
     session = new G.GameSession(opts);
@@ -1100,6 +1317,20 @@
     var entry = $('snakeEntry');
     if (entry) entry.classList.remove('open');
     showScreen('game');
+    if (wantsGuide) {
+      $('gameScreen').classList.remove('intro');
+      if (entry) entry.classList.add('open');
+      requestAnimationFrame(function () {
+        if (!session) return;
+        renderGame();
+        runHandsOnGuide(function () {
+          if (!session || session.phase !== 'playing') return;
+          startTimer();
+          startBgm();
+        });
+      });
+      return;
+    }
     if (wantsTutorial) {
       $('gameScreen').classList.remove('intro');
       if (entry) entry.classList.add('open');
@@ -1167,8 +1398,8 @@
   function startGame(levelIndex) {
     var lv = typeof levelIndex === 'number' ? levelIndex : 0;
     if (lv >= 1 && !hasCleared(1)) { showToast('先过第一关才能解锁'); return; }
-    if (lv === 0 && !hasSeenTutorial()) {
-      launchSession({ avoidTitle: lastResultTitle, level: lv, tutorial: true, tutorialMode: 'first' });
+    if (lv === 0 && !hasSeenGuide()) {
+      launchSession({ avoidTitle: lastResultTitle, level: lv, guide: true });
       return;
     }
     launchSession({ avoidTitle: lastResultTitle, level: lv });
@@ -1232,12 +1463,23 @@
     var scene = $('snakeScene');
     if (scene) scene.classList.toggle('danger', danger);
     var db = $('dangerBanner');
-    if (db) db.classList.toggle('hidden', !danger);
+    if (db) {
+      db.classList.toggle('hidden', !danger);
+      if (danger) db.textContent = '⚠️ 年货快堆不下了！还剩 ' + session.remainingSlots + ' 格';
+    }
     if (tutorialActive) {
       if (dangerActive) { dangerActive = false; stopDangerAudio(); }
     } else if (danger && !dangerActive) {
       dangerActive = true;
       if (soundOn) { sfxDangerAlert(); startDangerAudio(); }
+      if (!guideActive) {
+        haptic([30, 40, 30]);
+        var appShakeEl = document.querySelector('.app');
+        if (appShakeEl) {
+          appShakeEl.classList.remove('shake'); void appShakeEl.offsetWidth; appShakeEl.classList.add('shake');
+          setTimeout(function () { appShakeEl.classList.remove('shake'); }, 430);
+        }
+      }
     } else if (!danger && dangerActive) {
       dangerActive = false;
       stopDangerAudio();
@@ -1386,7 +1628,10 @@
     }
     $('traySlots').innerHTML = slots;
     var tb = $('trayBox');
-    if (tb) tb.classList.toggle('full', session.tray.length >= session.traySize);
+    var isFull = session.tray.length >= session.traySize;
+    if (tb) tb.classList.toggle('full', isFull);
+    var trayLabel = document.querySelector('.tray-label');
+    if (trayLabel) trayLabel.textContent = isFull ? '托盘已满：先打包/消除' : session.traySize + ' 格托盘';
     var btn = $('packBtn');
     var tripleItem = session.pickableTriple();
     var needed = false;
@@ -1534,28 +1779,37 @@
     }
   }
 
+  function flashScreen() {
+    var el = document.createElement('div');
+    el.className = 'screen-flash';
+    document.body.appendChild(el);
+    setTimeout(function () { el.remove(); }, 480);
+  }
+
   function tapCard(uid, sourceEl) {
     if (!session || session.phase !== 'playing') return;
     var rect = sourceEl ? sourceEl.getBoundingClientRect() : null;
     var res = session.tapCard(uid);
     if (!res.ok) {
-      if (res.reason === 'tray_full') showToast('先打包/消除');
+      if (res.reason === 'tray_full') { sfxError(); haptic(18); showToast('托盘满了，先点「打包/消除」'); }
       return;
     }
     if (res.events) {
       for (var ei = 0; ei < res.events.length; ei++) {
         if (res.events[ei].type === 'evict') {
-          showToast('挤掉一张 ' + G.getItem(res.events[ei].itemId).icon + ' 退回传送带');
+          showToast('托盘满了：挤掉最早的 ' + G.getItem(res.events[ei].itemId).icon + ' 退回传送带（年货不减少）');
           var tb = $('trayBox');
           if (tb) { tb.classList.remove('shake'); void tb.offsetWidth; tb.classList.add('shake'); }
         }
       }
     }
     sfxTap();
+    haptic(8);
     if (res.itemId === 'gold') {
       var coinPill = $('coinPill');
       goldCollectFx(rect, coinPill);
       sfxGold();
+      haptic([15, 25, 15]);
       showToast('金元宝 +15 体面');
     } else if (rect) {
       var trayBox = $('trayBox');
@@ -1574,7 +1828,8 @@
         var tb = $('trayBox');
         if (tb) { tb.classList.remove('shake'); void tb.offsetWidth; tb.classList.add('shake'); }
         sfxError();
-        showToast('传送带快满了，退不回去！');
+        haptic(20);
+        showToast('年货只剩 ' + session.remainingSlots + ' 格，退不回去！');
       }
       return;
     }
@@ -1593,7 +1848,8 @@
       var er = entry.getBoundingClientRect();
       showFloat('×2', er.left + er.width / 2, er.top + 6, '#c62828', 22);
     }
-    showToast(G.getItem(res.itemId).icon + ' 退回传送带 ×2');
+    haptic(14);
+    showToast(G.getItem(res.itemId).icon + ' 退回传送带 ×2（年货会变多）');
   }
 
   function packTriple() {
@@ -1623,6 +1879,8 @@
     }
     if (res.delivered) {
       sfxPack();
+      haptic(res.relativeComplete ? [15, 28, 15, 28, 22] : [12, 22, 14]);
+      flashScreen();
       spawnConfetti(res.relativeComplete ? 18 : 8);
       if (targetRect) {
         showFloat('+' + res.earned + ' 体面', targetRect.left + targetRect.width / 2, targetRect.top + 4, res.fever ? '#e65100' : '#b8860b', res.fever ? 24 : 20);
@@ -1640,6 +1898,7 @@
       renderGame();
     } else if (res.extra) {
       sfxExtra();
+      haptic(10);
       var tb = $('trayBox');
       if (tb) {
         var tr = tb.getBoundingClientRect();
@@ -1652,7 +1911,7 @@
   }
 
   function replayTutorial() {
-    if (tutorialActive || !session || session.phase !== 'playing' || currentScreen !== 'game') return;
+    if (tutorialActive || guideActive || !session || session.phase !== 'playing' || currentScreen !== 'game') return;
     clearIntroTimer();
     $('gameScreen').classList.remove('intro');
     stopTimer();
@@ -1766,7 +2025,7 @@
     ctx.fillText('体面值', W / 2, 488);
     var sub = report.win
       ? (report.finalClear ? (hasCleared(1) ? '两关全通！' : '第二关通关！') : (report.endless ? '' : report.totalRelatives + ' 位亲戚全部满意！'))
-      : (report.endless ? '流水席到此为止…' : '年货堆不下了…');
+      : (report.endless ? '年货堆满 ' + report.capacity + ' 格，流水席到此为止…' : '年货堆满 ' + report.capacity + ' 格，装不下了…');
     if (sub) {
       ctx.fillStyle = '#7a5a48';
       ctx.font = '700 23px ' + cnFont;
@@ -1842,6 +2101,7 @@
     stopBgm();
     stopDangerAudio();
     clearIntroTimer();
+    cancelHandsOnGuide();
     dangerActive = false;
     $('gameScreen').classList.remove('intro');
     var scene = $('snakeScene');
@@ -1871,6 +2131,10 @@
       ? '<div class="stat-card"><div class="s-icon">🧺</div><div class="s-num">' + report.snakeRemaining + '</div><div class="s-label">剩余空位</div></div>'
       : '<div class="stat-card"><div class="s-icon">📦</div><div class="s-num">x' + (report.stats.extras || 0) + '</div><div class="s-label">多装一份</div></div>';
     var retryLabel = report.endless ? '再来一次' : (report.win ? (report.isFinalLevel ? '从头再来' : '再玩一次') : '再来一次');
+    var failLine = report.endless
+      ? '年货堆满 ' + report.capacity + ' 格，流水席到此为止…'
+      : '年货堆满 ' + report.capacity + ' 格，装不下了…';
+    var failHint = report.win ? '' : '<div class="result-hint">失败原因：轨道年货一路堆到最下面，占满了 ' + report.capacity + ' 格。只有凑成三连「打包/消除」才能真正减少年货，点 × 退回会变成两张。</div>';
     $('resultScreen').innerHTML =
       '<div class="result-header">' +
         '<div class="result-emoji">' + (report.emoji || '⭐') + '</div>' +
@@ -1879,7 +2143,7 @@
         '<div class="result-score-row"><span class="result-score">' + report.coins + '</span><span class="result-score-unit">体面值</span></div>' +
         (report.win
           ? '<div class="result-percent">' + (report.finalClear ? (hasCleared(1) ? '两关全通！' : '第二关通关！') : report.totalRelatives + ' 位亲戚全部满意！') + '</div>'
-          : '<div class="result-percent">' + (report.endless ? '流水席到此为止…' : '年货堆不下了…') + '</div>') +
+          : '<div class="result-percent">' + failLine + '</div>') +
       '</div>' +
       '<div class="result-stats">' +
         '<div class="stat-card"><div class="s-icon">🎁</div><div class="s-num">' + (report.endless ? report.served + ' 位' : report.served + '/' + report.totalRelatives) + '</div><div class="s-label">完成亲戚</div></div>' +
@@ -1887,8 +2151,9 @@
         thirdStat +
       '</div>' +
       (chips.length ? '<div class="result-chips">' + chips.map(function (c) { return '<span class="chip">' + c + '</span>'; }).join('') + '</div>' : '') +
+      failHint +
       '<div class="result-actions">' +
-        (canRescue ? '<button id="rescueBtn" class="action-btn primary wide rescue">📺 剪短两行继续</button>' : '') +
+        (canRescue ? '<button id="rescueBtn" class="action-btn primary wide rescue">📺 剪短一半继续</button>' : '') +
         (isNext ? '<button id="nextBtn" class="action-btn primary wide">下一关 · 硬仗</button>' : '') +
         (nextEndless ? '<button id="nextEndlessBtn" class="action-btn primary wide">🔥 继续 · 亲戚流水席</button>' : '') +
         '<button id="retryBtn" class="action-btn ' + ((isNext || nextEndless) ? '' : 'primary wide') + '">' + retryLabel + '</button>' +
@@ -1896,8 +2161,8 @@
         '<button id="resultHomeBtn" class="action-btn' + ((isNext || nextEndless) ? ' wide' : '') + '">返回首页</button>' +
       '</div>';
     showScreen('result');
-    if (report.win) spawnConfetti(34);
-    else sfxFail();
+    if (report.win) { spawnConfetti(34); haptic([18, 30, 18]); flashScreen(); }
+    else { sfxFail(); haptic([80, 50, 80]); }
 
     $('retryBtn').onclick = function () { if (report.endless) startEndless(); else startGame(0); };
     var nextBtn = $('nextBtn');
@@ -1923,7 +2188,7 @@
           renderGame();
           startTimer();
           startBgm();
-          showToast('✂️ 剪短两行，继续！');
+          showToast('✂️ 剪短一半，继续！');
         }
       };
     }
@@ -1934,6 +2199,7 @@
     stopBgm();
     stopDangerAudio();
     clearIntroTimer();
+    cancelHandsOnGuide();
     dangerActive = false;
     $('gameScreen').classList.remove('intro');
     var scene = $('snakeScene');
@@ -1983,15 +2249,32 @@
   $('gameScreen').addEventListener('click', function (e) {
     var cardBtn = e.target.closest('[data-card-uid]');
     if (cardBtn) {
-      tapCard(parseInt(cardBtn.getAttribute('data-card-uid'), 10), cardBtn);
+      var uid = parseInt(cardBtn.getAttribute('data-card-uid'), 10);
+      if (guideActive) {
+        if (guideAllowUid !== uid) { sfxError(); showToast('跟着箭头点高亮的年货'); return; }
+        tapCard(uid, cardBtn);
+        if (guideOnCardCallback) guideOnCardCallback();
+        return;
+      }
+      tapCard(uid, cardBtn);
       return;
     }
     var trayBtn = e.target.closest('[data-tray-index]');
     if (trayBtn) {
+      if (guideActive) { showToast('先跟着引导把这一步做完'); return; }
       removeTrayItem(parseInt(trayBtn.getAttribute('data-tray-index'), 10));
       return;
     }
-    if (e.target.closest('#packBtn')) { packTriple(); return; }
+    if (e.target.closest('#packBtn')) {
+      if (guideActive) {
+        if (!guideAllowPack) { sfxError(); showToast('先把高亮的糖果收进托盘'); return; }
+        packTriple();
+        if (guideOnPackCallback) guideOnPackCallback();
+        return;
+      }
+      packTriple();
+      return;
+    }
   });
 
   $('startBtn').onclick = function () { startGame(0); };
@@ -2011,6 +2294,7 @@
       localStorage.removeItem('nianhuo_prototype_clear_2_v9');
       localStorage.removeItem(ENDLESS_KEY);
       localStorage.removeItem(TUTORIAL_KEY);
+      localStorage.removeItem(GUIDE_KEY);
       localStorage.removeItem(bestKey(0));
       localStorage.removeItem(bestKey(1));
     } catch (e) {}
