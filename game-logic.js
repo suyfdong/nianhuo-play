@@ -12,7 +12,7 @@
       name: '年货礼盒大作战',
       slogan: '给亲戚装年货礼盒',
       reportTitle: '今年过年战报',
-      version: '0.10.5'
+      version: '0.10.6'
     },
     rules: {
       pathCapacity: 72,
@@ -40,12 +40,12 @@
         relativeCount: 6,
         rules: {
           startLength: 7,
-          spawnIntervalStart: 0.9,
-          spawnIntervalMin: 0.58,
-          spawnAccelPerRelative: 0.05,
-          spawnAccelPerPack: 0.01,
-          neededChance: 0.32,
-          goldChance: 0.05
+          spawnIntervalStart: 1.25,
+          spawnIntervalMin: 0.9,
+          spawnAccelPerRelative: 0.04,
+          spawnAccelPerPack: 0.008,
+          neededChance: 0.42,
+          goldChance: 0.07
         }
       },
       {
@@ -152,7 +152,7 @@
       },
       {
         id: 'uncle', name: '三叔', icon: '👨', tags: ['health', 'face', 'cheap', 'tasty'],
-        reqCount: 2, tip: 1.2, line: '可以啊，一样不少！', extraLine: '三叔：这才叫实在！'
+        reqCount: 1, tip: 1.2, line: '可以啊，一样不少！', extraLine: '三叔：这才叫实在！'
       },
       {
         id: 'kid', name: '熊孩子', icon: '🧑', tags: ['kid', 'tasty', 'trend'],
