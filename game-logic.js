@@ -12,18 +12,19 @@
       name: '年货礼盒大作战',
       slogan: '给亲戚装年货礼盒',
       reportTitle: '今年过年战报',
-      version: '0.9.11'
+      version: '0.10.1'
     },
     rules: {
-      pathCapacity: 40,
+      pathCapacity: 72,
       startLength: 8,
       traySize: 5,
       pathCols: 8,
-      pathRows: 5,
-      spawnIntervalStart: 1.4,
-      spawnIntervalMin: 1.0,
-      spawnAccelPerRelative: 0.04,
-      spawnAccelPerPack: 0.008,
+      pathRows: 9,
+      rescueCutRows: 2,
+      spawnIntervalStart: 0.9,
+      spawnIntervalMin: 0.58,
+      spawnAccelPerRelative: 0.05,
+      spawnAccelPerPack: 0.01,
       goldChance: 0.04,
       neededChance: 0.32,
       maxComboForFever: 5,
@@ -39,9 +40,11 @@
         relativeCount: 6,
         rules: {
           startLength: 7,
-          spawnIntervalStart: 1.35,
-          spawnIntervalMin: 1.0,
-          neededChance: 0.34,
+          spawnIntervalStart: 0.9,
+          spawnIntervalMin: 0.58,
+          spawnAccelPerRelative: 0.05,
+          spawnAccelPerPack: 0.01,
+          neededChance: 0.32,
           goldChance: 0.05
         }
       },
@@ -52,9 +55,11 @@
         relativeCount: 8,
         rules: {
           startLength: 8,
-          spawnIntervalStart: 1.35,
-          spawnIntervalMin: 0.95,
-          neededChance: 0.3,
+          spawnIntervalStart: 0.84,
+          spawnIntervalMin: 0.52,
+          spawnAccelPerRelative: 0.055,
+          spawnAccelPerPack: 0.012,
+          neededChance: 0.27,
           goldChance: 0.04
         }
       }
@@ -65,11 +70,11 @@
       relativeCount: 8,
       rules: {
         startLength: 6,
-        spawnIntervalStart: 1.5,
-        spawnIntervalMin: 0.85,
-        spawnAccelPerRelative: 0.025,
-        spawnAccelPerPack: 0.005,
-        neededChance: 0.33,
+        spawnIntervalStart: 0.85,
+        spawnIntervalMin: 0.43,
+        spawnAccelPerRelative: 0.042,
+        spawnAccelPerPack: 0.012,
+        neededChance: 0.27,
         goldChance: 0.04
       },
       neededEvery: 4,
@@ -96,6 +101,7 @@
         { text: '丈母娘摇了摇头', emoji: '🙅', weight: 1, cond: { minServed: 6 } },
         { text: '手速快过脑速', emoji: '😵', weight: 1, cond: { minCombo: 5 } },
         { text: '越扔越堵', emoji: '🧱', weight: 1, cond: { minReturns: 2 } },
+        { text: '亲戚：真装不下了', emoji: '📦', weight: 1, cond: { minExtras: 4 } },
         { text: '流水席钉子户', emoji: '🏅', weight: 2, cond: { endless: true, minServed: 10 } },
         { text: '流水席终结者', emoji: '🪑', weight: 1, cond: { endless: true, minServed: 16 } }
       ],
@@ -122,40 +128,43 @@
       { id: 'rice_cake', name: '手工年糕', icon: '🍡', tags: ['tasty', 'cheap'], price: 20 },
       { id: 'spring_couplet', name: '春联福字', icon: '🎊', tags: ['trend', 'face'], price: 15 },
       { id: 'jelly_box', name: '果冻大礼包', icon: '🍮', tags: ['tasty', 'kid'], price: 26 },
+      { id: 'crab', name: '大闸蟹', icon: '🦀', tags: ['tasty', 'face'], price: 68 },
+      { id: 'seafood_box', name: '海鲜礼盒', icon: '🦐', tags: ['health', 'tasty', 'face'], price: 98 },
+      { id: 'game_console', name: '游戏机', icon: '🎮', tags: ['kid', 'trend'], price: 128 },
       { id: 'gold', name: '金元宝', icon: '🪙', tags: [], price: 0, special: true }
     ],
     relatives: [
       {
         id: 'aunt', name: '二姨', icon: '👩', tags: ['health', 'face', 'cheap'],
-        reqCount: 1, fixedReq: ['candy'], tip: 1.0, line: '这孩子真会来事！'
+        reqCount: 1, fixedReq: ['candy'], tip: 1.0, line: '这孩子真会来事！', extraLine: '二姨：太破费了！'
       },
       {
         id: 'nephew', name: '小侄子', icon: '🧒', tags: ['kid', 'tasty', 'cheap'],
-        reqCount: 1, fixedReq: ['jelly_box'], tip: 1.0, line: '哇！都是我的！'
+        reqCount: 1, fixedReq: ['jelly_box'], tip: 1.0, line: '哇！都是我的！', extraLine: '小侄子：哇，还有我的！'
       },
       {
         id: 'cousin', name: '表姐', icon: '👩‍💻', tags: ['trend', 'face', 'cheap'],
-        reqCount: 1, tip: 1.1, line: '这个可以发小红书！'
+        reqCount: 1, tip: 1.1, line: '这个可以发小红书！', extraLine: '表姐：这多不好意思～'
       },
       {
         id: 'grandma', name: '奶奶', icon: '👵', tags: ['health', 'cheap', 'tasty'],
-        reqCount: 1, tip: 0.9, line: '不铺张，还知道给我买吃的。'
+        reqCount: 1, tip: 0.9, line: '不铺张，还知道给我买吃的。', extraLine: '奶奶：够了够了，别乱花钱。'
       },
       {
         id: 'uncle', name: '三叔', icon: '👨', tags: ['health', 'face', 'cheap', 'tasty'],
-        reqCount: 2, tip: 1.2, line: '可以啊，一样不少！'
+        reqCount: 2, tip: 1.2, line: '可以啊，一样不少！', extraLine: '三叔：这才叫实在！'
       },
       {
         id: 'kid', name: '熊孩子', icon: '🧑', tags: ['kid', 'tasty', 'trend'],
-        reqCount: 1, tip: 1.2, line: '耶！都是我的！'
+        reqCount: 1, tip: 1.2, line: '耶！都是我的！', extraLine: '熊孩子：多多益善！'
       },
       {
         id: 'classmate', name: '老同学', icon: '🧑‍🎓', tags: ['face', 'trend', 'tasty'],
-        reqCount: 2, tip: 1.2, line: '有面子！回头请你吃饭。'
+        reqCount: 2, tip: 1.2, line: '有面子！回头请你吃饭。', extraLine: '老同学：你也太客气了。'
       },
       {
         id: 'mil', name: '丈母娘', icon: '👩‍🦰', tags: ['health', 'face', 'trend', 'tasty'],
-        reqCount: 2, tip: 1.6, line: '嗯，这孩子靠谱。'
+        reqCount: 2, tip: 1.6, line: '嗯，这孩子靠谱。', extraLine: '丈母娘：嗯，懂事。'
       }
     ]
   };
@@ -197,6 +206,7 @@
     if (cond.maxCombo != null && ctx.maxCombo > cond.maxCombo) return false;
     if (cond.minRemaining != null && ctx.remainingSlots < cond.minRemaining) return false;
     if (cond.minReturns != null && (ctx.returns || 0) < cond.minReturns) return false;
+    if (cond.minExtras != null && (ctx.extras || 0) < cond.minExtras) return false;
     if (cond.finalLevel && !ctx.finalLevel) return false;
     if (cond.endless && !ctx.endless) return false;
     return true;
@@ -324,7 +334,7 @@
   });
 
   Object.defineProperty(GameSession.prototype, 'snakeDanger', {
-    get: function () { return this.capacity - this.snake.length <= 4; }
+    get: function () { return this.remainingSlots <= (this.rules.pathCols - 1); }
   });
 
   GameSession.prototype.trayCount = function (itemId) {
@@ -494,7 +504,7 @@
     if (!req) {
       this.stats.extras += 1;
       this.coins += 5;
-      return { ok: true, itemId: itemId, delivered: false, extra: true, bonus: 5 };
+      return { ok: true, itemId: itemId, delivered: false, extra: true, bonus: 5, relative: rel };
     }
     req.done = true;
     this.stats.packs += 1;
@@ -550,7 +560,8 @@
     if (this.endReason !== 'snake') return false;
     if (this.adUsed.rescue) return false;
     this.adUsed.rescue = true;
-    var cut = Math.min(6, this.snake.length);
+    var cutRows = this.rules.rescueCutRows || 2;
+    var cut = Math.min(cutRows * this.rules.pathCols, this.snake.length);
     if (cut > 0) this.snake.splice(this.snake.length - cut, cut);
     this.tray = [];
     this.phase = 'playing';
@@ -567,6 +578,7 @@
       maxCombo: this.maxCombo,
       remainingSlots: Math.max(0, this.remainingSlots),
       returns: this.stats.returns,
+      extras: this.stats.extras,
       coins: this.coins,
       finalLevel: this.isFinalLevel,
       endless: this.endless
@@ -583,7 +595,7 @@
     if (this.stats.gold > 0) add('金元宝 x' + this.stats.gold);
     if (this.stats.fever > 0) add('爆单时刻 x' + this.stats.fever);
     if (this.stats.extras > 0) add('多装一份 x' + this.stats.extras);
-    if (win) add('蛇距洞口 ' + this.remainingSlots + ' 格');
+    if (win) add('剩余空位 ' + this.remainingSlots + ' 格');
     var fillers = ['亲戚笑开花 ×1', '礼盒堆成山 ×1', '今年真体面 ×1'];
     var fi = 0;
     while (moments.length < 3) {
